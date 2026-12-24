@@ -12,6 +12,9 @@
     "check": "npm run check --workspaces --if-present",
     "dev:web": "npm run dev --workspace @mosaic/web"
   },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
   "engines": {
     "node": ">=20"
   }
