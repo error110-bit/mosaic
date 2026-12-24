@@ -415,3 +415,21 @@ html, body { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   .gd-landscape-chart .recharts-reference-dot circle { animation: none; }
 }
+
+/* Shell for story lessons: wide, cool-toned, and compact so the stage is visible at once. */
+.app-shell { min-height: 100vh; }
+.app-shell.is-story { background: #f1f1f8; }
+.is-story .site-nav, .is-story .learning-prompt { width: calc(100% - 48px); max-width: 1132px; margin-inline: auto; padding-inline: 0; }
+.is-story .site-nav { border-color: #cfcee3; }
+.is-story .site-brand, .is-story .site-brand span { color: #1d1b3a; }
+.is-story .lesson-nav-links button.is-active { background: #1d1b3a; border-color: #1d1b3a; }
+.is-story .learning-prompt { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: center; margin-top: 14px; padding-block: 0; border: 0; background: none; color: #1d1b3a; }
+.is-story .learning-prompt label { margin: 0; }
+.is-story .learning-prompt > p { grid-column: 2; margin: 0; color: #56547a; }
+.is-story .learning-prompt input { border-color: #8f8db0; }
+.is-story .learning-prompt > div > button { border-color: #4a3fd1; background: #4a3fd1; }
+@media (max-width: 860px) {
+  .is-story .site-nav, .is-story .learning-prompt { width: calc(100% - 32px); }
+  .is-story .learning-prompt { grid-template-columns: minmax(0, 1fr); }
+  .is-story .learning-prompt > p { grid-column: 1; }
+}

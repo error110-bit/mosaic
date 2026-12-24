@@ -13,12 +13,15 @@ import {
   Question,
   Quiz,
   Reset,
+  ScenePlayer,
   StateInspector,
   useSimulationController,
 } from "@mosaic/ui";
+import type { Lesson } from "@mosaic/ui";
 import { SimulationEngine } from "@mosaic/simulation";
 import type { SimulationState, ValidatedSimulationSpec } from "@mosaic/simulation";
 import { GradientDescentLesson } from "./GradientDescentLesson";
+import openAWebsite from "../../../lessons/open-a-website/lesson.json";
 import "./styles.css";
 import "@mosaic/ui/styles.css";
 
@@ -325,7 +328,7 @@ function BinarySearchLesson() {
 }
 
 function MosaicApp() {
-  const [activeLesson, setActiveLesson] = useState<"binary-search" | "gradient-descent">("binary-search");
+  const [activeLesson, setActiveLesson] = useState<"open-a-website" | "binary-search" | "gradient-descent">("open-a-website");
   const [learningPrompt, setLearningPrompt] = useState("");
   const [promptMessage, setPromptMessage] = useState("");
 
@@ -335,6 +338,9 @@ function MosaicApp() {
     if (/gradient|descent|slope|learning rate|optimization|loss/.test(request)) {
       setActiveLesson("gradient-descent");
       setPromptMessage("Gradient Descent is a match. Let’s learn it step by step.");
+    } else if (/website|browser|internet|dns|http|tcp|tls|web page/.test(request)) {
+      setActiveLesson("open-a-website");
+      setPromptMessage("“What happens when you open a website?” is a match. Let’s follow the messages.");
     } else if (/binary|search|sorted|find a number|middle/.test(request)) {
       setActiveLesson("binary-search");
       setPromptMessage("Binary Search is a match. Let’s learn it step by step.");
@@ -344,23 +350,26 @@ function MosaicApp() {
   };
 
   return (
-    <>
+    <div className={activeLesson === "open-a-website" ? "app-shell is-story" : "app-shell"}>
       <nav className="site-nav" aria-label="Mosaic lessons">
         <a className="site-brand" href="#top" aria-label="Mosaic learning home">mosaic<span>learn by seeing</span></a>
         <div className="lesson-nav-links" role="group" aria-label="Choose a lesson">
+          <button type="button" className={activeLesson === "open-a-website" ? "is-active" : ""} aria-pressed={activeLesson === "open-a-website"} onClick={() => setActiveLesson("open-a-website")}>Open a Website</button>
           <button type="button" className={activeLesson === "binary-search" ? "is-active" : ""} aria-pressed={activeLesson === "binary-search"} onClick={() => setActiveLesson("binary-search")}>Binary Search</button>
           <button type="button" className={activeLesson === "gradient-descent" ? "is-active" : ""} aria-pressed={activeLesson === "gradient-descent"} onClick={() => setActiveLesson("gradient-descent")}>Gradient Descent</button>
         </div>
       </nav>
       <form className="learning-prompt" onSubmit={chooseFromPrompt}>
         <label htmlFor="learning-request">What would you like to learn?</label>
-        <div><input id="learning-request" value={learningPrompt} onChange={(event) => setLearningPrompt(event.target.value)} placeholder="Try “gradient descent” or “binary search”" />
+        <div><input id="learning-request" value={learningPrompt} onChange={(event) => setLearningPrompt(event.target.value)} placeholder="Try “how websites load” or “gradient descent”" />
           <button type="submit">Find a lesson</button>
         </div>
         <p aria-live="polite">{promptMessage || "Describe a topic and I’ll find the closest included lesson."}</p>
       </form>
-      {activeLesson === "binary-search" ? <BinarySearchLesson /> : <GradientDescentLesson />}
-    </>
+      {activeLesson === "open-a-website" && <ScenePlayer lesson={openAWebsite as Lesson} />}
+      {activeLesson === "binary-search" && <BinarySearchLesson />}
+      {activeLesson === "gradient-descent" && <GradientDescentLesson />}
+    </div>
   );
 }
 
