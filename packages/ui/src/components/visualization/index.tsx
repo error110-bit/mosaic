@@ -41,11 +41,15 @@ export interface ChartLineProps {
   "aria-label"?: string;
   xDataKey?: string;
   xDomain?: [number, number];
+  /** Explicit x-axis tick positions, for when the automatic ones miss a meaningful value. */
+  xTicks?: number[];
   yDomain?: [number, number];
   xLabel?: string;
   yLabel?: string;
   showGrid?: boolean;
   showTooltip?: boolean;
+  /** Mark every data point. Turn off for densely sampled curves. Defaults to true. */
+  showDots?: boolean;
   referencePoint?: { x: number | string; y: number; label?: string };
 }
 
@@ -59,14 +63,14 @@ export function Chart({ children, height = 280, className, "aria-label": ariaLab
 }
 
 /** A semantic line chart that keeps Recharts implementation details internal. */
-export function ChartLine({ data, dataKey, stroke = "var(--color-accent)", height = 180, className, "aria-label": ariaLabel, xDataKey, xDomain, yDomain, xLabel, yLabel, showGrid = false, showTooltip = true, referencePoint }: ChartLineProps) {
+export function ChartLine({ data, dataKey, stroke = "var(--color-accent)", height = 180, className, "aria-label": ariaLabel, xDataKey, xDomain, xTicks, yDomain, xLabel, yLabel, showGrid = false, showTooltip = true, showDots = true, referencePoint }: ChartLineProps) {
   return (
     <Chart height={height} className={className} aria-label={ariaLabel}>
       <LineChart data={data} margin={{ top: 12, right: 16, bottom: xLabel ? 10 : 4, left: yLabel ? 8 : 0 }}>
         {showGrid && <CartesianGrid stroke="var(--chart-grid, #d5ded9)" strokeDasharray="4 5" />}
-        {xDataKey && <XAxis dataKey={xDataKey} type={xDomain ? "number" : "category"} domain={xDomain} tick={{ fill: "var(--chart-axis, currentColor)" }} label={xLabel ? { value: xLabel, position: "insideBottom", offset: -2 } : undefined} />}
+        {xDataKey && <XAxis dataKey={xDataKey} type={xDomain ? "number" : "category"} domain={xDomain} ticks={xTicks} tick={{ fill: "var(--chart-axis, currentColor)" }} label={xLabel ? { value: xLabel, position: "insideBottom", offset: -2 } : undefined} />}
         {(yLabel || yDomain) && <YAxis type="number" domain={yDomain} width={36} tick={{ fill: "var(--chart-axis, currentColor)" }} label={yLabel ? { value: yLabel, angle: -90, position: "insideLeft" } : undefined} />}
-        <Line dataKey={dataKey} type="monotone" stroke={stroke} dot={false} activeDot={false} isAnimationActive animationDuration={650} animationEasing="ease-out" />
+        <Line dataKey={dataKey} type="monotone" stroke={stroke} dot={showDots} activeDot={showDots} isAnimationActive animationDuration={650} animationEasing="ease-out" />
         {referencePoint && <ReferenceDot x={referencePoint.x} y={referencePoint.y} r={10} fill="var(--chart-marker, #ffc75e)" stroke="var(--chart-marker-outline, #173b49)" strokeWidth={4}><title>{referencePoint.label ?? `x=${referencePoint.x}, y=${referencePoint.y}`}</title></ReferenceDot>}
         {showTooltip && <RechartsTooltip />}
       </LineChart>

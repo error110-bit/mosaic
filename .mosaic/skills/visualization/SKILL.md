@@ -54,6 +54,7 @@ Assume a first-time learner. Keep one primary visual in focus and explain its la
     xLabel="position"
     yLabel="loss"
     showGrid
+    showDots={false}
     referencePoint={{ x: currentX, y: currentLoss }}
   />
   ```
@@ -62,8 +63,9 @@ Assume a first-time learner. Keep one primary visual in focus and explain its la
   * `dataKey: string`
   * `stroke?: string` (Default: `"var(--color-accent)"`)
   * `height?: number`, `className?: string`, `aria-label?: string`
-  * `xDataKey?: string`, `xDomain?: [number, number]`, `yDomain?: [number, number]`
+  * `xDataKey?: string`, `xDomain?: [number, number]`, `xTicks?: number[]`, `yDomain?: [number, number]`
   * `xLabel?: string`, `yLabel?: string`, `showGrid?: boolean`
+  * `showDots?: boolean` (Default: `true`; set `false` for densely sampled curves)
   * `referencePoint?: { x: number, y: number, label?: string }`
 
 * **`<Chart>` (Fallback for Custom Recharts Composition)**: A responsive container for advanced chart layouts requiring multiple lines, axes, or custom tooltips not covered by `<ChartLine>`.
