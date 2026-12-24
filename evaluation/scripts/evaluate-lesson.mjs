@@ -175,7 +175,7 @@ export function evaluateLesson(sourceCode, fileName = "lesson.tsx") {
   }
 
   // 5. Educational Components Checks
-  const eduComponents = ["Explanation", "Formula", "CodeBlock", "Question", "Hint", "Quiz", "PredictionCheck", "LessonOutcome"];
+  const eduComponents = ["Explanation", "Formula", "CodeBlock", "Question", "Hint", "Quiz", "PredictionCheck", "ChoiceQuestion", "LessonOutcome"];
   const foundEdu = eduComponents.filter((c) => usage.components.has(c));
 
   for (const comp of eduComponents) {
@@ -189,7 +189,7 @@ export function evaluateLesson(sourceCode, fileName = "lesson.tsx") {
   // Structural learner-experience signals only. Presence checks cannot judge
   // whether content is understandable, well timed, or pedagogically effective.
   const explanationCount = count("Explanation");
-  const questionCount = count("Question") + count("PredictionCheck");
+  const questionCount = count("Question") + count("PredictionCheck") + count("ChoiceQuestion");
   const hintCount = count("Hint");
   const quizCount = count("Quiz");
   const hasOptionalDisclosure = usage.elements.has("details");

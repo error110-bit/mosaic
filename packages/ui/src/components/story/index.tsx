@@ -1,9 +1,9 @@
 import { useState } from "react";
 import type { CSSProperties } from "react";
-import type { ActorState, Lesson, LessonActor, LessonScene } from "@mosaic/schemas";
+import type { ActorState, Lesson, LessonActor, LessonScene, LessonSource, ScenePrediction } from "@mosaic/schemas";
 import { motion, useReducedMotion } from "framer-motion";
 
-export type { Lesson, LessonActor, LessonScene } from "@mosaic/schemas";
+export type { Lesson, LessonActor, LessonScene, LessonSource } from "@mosaic/schemas";
 
 /** Seconds each message spends travelling, and the pause before the next one leaves. */
 const TRAVEL = 1.3;
@@ -69,6 +69,61 @@ export function SceneStage({ actors, scene, selectedActorId, onSelectActor }: Sc
   );
 }
 
+export interface LessonHeaderProps {
+  title: string;
+  summary: string;
+  review: Lesson["review"];
+}
+
+/** Names the lesson and says plainly whether a person has checked it. */
+export function LessonHeader({ title, summary, review }: LessonHeaderProps) {
+  return (
+    <header className="mosaic-story-header">
+      <h1>{title}</h1>
+      <p>{summary}</p>
+      <p className={`mosaic-review is-${review}`}>{review === "reviewed" ? "Checked against its sources by a person" : "Not yet checked by a person. Sources are listed with each step."}</p>
+    </header>
+  );
+}
+
+export interface ChoiceQuestionProps extends ScenePrediction {
+  /** The chosen id, or undefined until the learner answers. */
+  value?: string;
+  onAnswer: (id: string) => void;
+}
+
+/** Asks one question, then marks the answer and explains why. */
+export function ChoiceQuestion({ prompt, choices, correctChoiceId, explanation, value, onAnswer }: ChoiceQuestionProps) {
+  const isAnswered = value !== undefined;
+  return (
+    <div className="mosaic-story-prediction">
+      <h3>{prompt}</h3>
+      <div role="group" aria-label={prompt}>
+        {choices.map((choice) => {
+          const result = !isAnswered ? "" : choice.id === correctChoiceId ? "is-correct" : choice.id === value ? "is-incorrect" : "";
+          return <button key={choice.id} type="button" className={result} disabled={isAnswered} onClick={() => onAnswer(choice.id)}>{choice.label}</button>;
+        })}
+      </div>
+      <div role="status">{isAnswered && <p><strong>{value === correctChoiceId ? "That's right." : "Not quite."}</strong> {explanation}</p>}</div>
+    </div>
+  );
+}
+
+export interface SourceListProps {
+  sources: readonly LessonSource[];
+  refs: LessonScene["sourceRefs"];
+}
+
+/** Links the exact places a step's facts come from. */
+export function SourceList({ sources, refs }: SourceListProps) {
+  return (
+    <p className="mosaic-story-sources">Sources: {refs.map(({ sourceId, section }, index) => {
+      const source = sources.find(({ id }) => id === sourceId);
+      return source && <span key={`${sourceId}-${section}`}>{index > 0 && "; "}<a href={source.url} target="_blank" rel="noreferrer">{source.title}</a> ({section})</span>;
+    })}</p>
+  );
+}
+
 export interface ScenePlayerProps {
   lesson: Lesson;
   className?: string;
@@ -87,7 +142,6 @@ export function ScenePlayer({ lesson, className }: ScenePlayerProps) {
   const isLast = sceneIndex === lesson.scenes.length - 1;
   const isBlocked = prediction !== undefined && answer === undefined;
   const actorsById = new Map(lesson.actors.map((actor) => [actor.id, actor]));
-  const sourcesById = new Map(lesson.sources.map((source) => [source.id, source]));
   const selectedActor = selectedActorId ? actorsById.get(selectedActorId) : undefined;
 
   const goTo = (index: number) => {
@@ -101,11 +155,7 @@ export function ScenePlayer({ lesson, className }: ScenePlayerProps) {
 
   return (
     <article className={`mosaic-story ${className ?? ""}`}>
-      <header className="mosaic-story-header">
-        <h1>{lesson.title}</h1>
-        <p>{lesson.summary}</p>
-        <p className={`mosaic-review is-${lesson.review}`}>{lesson.review === "reviewed" ? "Checked against its sources by a person" : "Not yet checked by a person. Sources are listed with each step."}</p>
-      </header>
+      <LessonHeader title={lesson.title} summary={lesson.summary} review={lesson.review} />
 
       <div className="mosaic-story-body">
         <div className="mosaic-story-visual">
@@ -124,16 +174,7 @@ export function ScenePlayer({ lesson, className }: ScenePlayerProps) {
             {messages.map((message, index) => <li key={index}><span>{actorsById.get(message.from)?.label} → {actorsById.get(message.to)?.label}</span> {message.label}{message.lost && " (no reply)"}</li>)}
           </ol>}
 
-          {prediction && <div className="mosaic-story-prediction">
-            <h3>{prediction.prompt}</h3>
-            <div role="group" aria-label="Choose your prediction">
-              {prediction.choices.map((choice) => {
-                const result = answer === undefined ? "" : choice.id === prediction.correctChoiceId ? "is-correct" : choice.id === answer ? "is-incorrect" : "";
-                return <button key={choice.id} type="button" className={result} disabled={answer !== undefined} onClick={() => setAnswers({ ...answers, [scene.id]: choice.id })}>{choice.label}</button>;
-              })}
-            </div>
-            <div role="status">{answer !== undefined && <p><strong>{answer === prediction.correctChoiceId ? "That's right." : "Not quite."}</strong> {prediction.explanation}</p>}</div>
-          </div>}
+          {prediction && <ChoiceQuestion {...prediction} value={answer} onAnswer={(id) => setAnswers({ ...answers, [scene.id]: id })} />}
 
           <nav className="mosaic-story-nav" aria-label="Lesson steps">
             <button type="button" onClick={() => goTo(sceneIndex - 1)} disabled={sceneIndex === 0}>Back</button>
@@ -143,10 +184,7 @@ export function ScenePlayer({ lesson, className }: ScenePlayerProps) {
               : <button type="button" className="is-primary" onClick={() => goTo(sceneIndex + 1)} disabled={isBlocked}>{isBlocked ? "Answer to continue" : "Next"}</button>}
           </nav>
 
-          <p className="mosaic-story-sources">Sources: {scene.sourceRefs.map(({ sourceId, section }, index) => {
-            const source = sourcesById.get(sourceId);
-            return source && <span key={`${sourceId}-${section}`}>{index > 0 && "; "}<a href={source.url} target="_blank" rel="noreferrer">{source.title}</a> ({section})</span>;
-          })}</p>
+          <SourceList sources={lesson.sources} refs={scene.sourceRefs} />
         </section>
       </div>
     </article>
