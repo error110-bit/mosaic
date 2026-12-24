@@ -109,7 +109,7 @@ test("the CLI reports status through its output and exit code", () => {
 });
 
 test("the included lessons meet the critical requirements", () => {
-  for (const name of ["main.tsx", "GradientDescentLesson.tsx"]) {
+  for (const name of ["BinarySearchLesson.tsx", "GradientDescentLesson.tsx"]) {
     const file = path.join(repositoryRoot, "apps/web/src", name);
     const results = evaluateLesson(fs.readFileSync(file, "utf8"), file);
     assert.deepEqual(results.criticalErrors, [], name);

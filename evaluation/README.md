@@ -78,7 +78,7 @@ npm run check
 npm run build
 
 # 2. Run the automated static lesson evaluator
-node evaluation/scripts/evaluate-lesson.mjs apps/web/src/main.tsx
+node evaluation/scripts/evaluate-lesson.mjs apps/web/src/BinarySearchLesson.tsx
 
 # 3. Test the evaluator's structural reporting
 node --test evaluation/scripts/evaluate-lesson.test.mjs
@@ -109,7 +109,7 @@ The rubric weights changed from the earlier version to give learner experience 3
 Run the evaluator against any lesson file:
 
 ```bash
-# Evaluate the default web app lesson (apps/web/src/main.tsx)
+# Evaluate the default web app lesson (apps/web/src/BinarySearchLesson.tsx)
 node evaluation/scripts/evaluate-lesson.mjs
 
 # Evaluate a specific lesson file

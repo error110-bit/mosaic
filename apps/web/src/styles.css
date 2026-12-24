@@ -133,14 +133,6 @@ button.astryx-button:focus-visible { outline: 3px solid #bd7418; outline-offset:
 }
 
 /* Lesson finder and Gradient Descent lesson */
-.learning-prompt { max-width: 928px; margin: 16px auto 0; padding: 14px 18px; border: 1px solid #c7d0cc; border-radius: 14px; background: #fffdf8; color: #16313d; }
-.learning-prompt label { display: block; margin-bottom: 7px; font: 700 15px/1.4 ui-sans-serif, system-ui, sans-serif; }
-.learning-prompt > div { display: flex; gap: 10px; }
-.learning-prompt input { flex: 1; min-width: 0; min-height: 46px; border: 1px solid #9dafaa; border-radius: 9px; padding: 10px 13px; background: white; color: #16313d; font: 16px/1.4 ui-sans-serif, system-ui, sans-serif; }
-.learning-prompt input::placeholder { color: #65787b; }
-.learning-prompt > p { margin: 8px 0 0; color: #425a63; font: 14px/1.45 ui-sans-serif, system-ui, sans-serif; }
-.learning-prompt > div > button { min-height: 46px; padding: 9px 16px; border: 1px solid #315bd1; border-radius: 9px; background: #315bd1; color: white; font: 650 14px/1.4 ui-sans-serif, system-ui, sans-serif; cursor: pointer; }
-.learning-prompt input:focus-visible, .learning-prompt button:focus-visible { outline: 3px solid #d58a1d; outline-offset: 3px; }
 .gd-stage { display: grid; gap: 20px; padding: 28px; border: 1px solid #0f303c; border-radius: 18px; background: #173b49; color: #fffdf5; box-shadow: 0 12px 28px #102c3540; }
 .gd-stage-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
 .gd-stage .section-kicker { color: #b9d8d0; }
@@ -204,13 +196,10 @@ button.astryx-button:focus-visible { outline: 3px solid #bd7418; outline-offset:
 .prediction-feedback p { color: #29453f !important; }
 
 @media (max-width: 720px) {
-  .learning-prompt { margin-inline: 16px; }
   .gd-stage { padding: 20px 16px; gap: 16px; }
   .gd-stage-head { flex-direction: column; }
 }
 @media (max-width: 460px) {
-  .learning-prompt > div { flex-direction: column; }
-  .learning-prompt > div > button { width: 100%; }
   .gd-stage-head h2 { font-size: 22px; }
   .gd-diagram { padding-inline: 8px; }
   .gd-graph-legend { font-size: 11px; }
@@ -293,39 +282,6 @@ button.astryx-button:focus-visible { outline-color: #ffc75e; }
 .search-stage .intro-action > p strong { color: #ffdb91; }
 
 /* Responsive lesson navigation and clear feedback on the dark simulation stage. */
-.site-nav {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 18px 36px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  border-bottom: 1px solid #c7d0cc;
-}
-.site-brand {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 9px;
-  color: #16313d;
-  font: 800 20px/1.2 ui-sans-serif, system-ui, sans-serif;
-  letter-spacing: -.04em;
-  text-decoration: none;
-}
-.site-brand span { color: #50666a; font-size: 12px; font-weight: 500; letter-spacing: 0; }
-.lesson-nav-links { display: flex; gap: 8px; }
-.lesson-nav-links button {
-  min-height: 42px;
-  padding: 9px 14px;
-  border: 1px solid #bbc9c1;
-  border-radius: 10px;
-  background: #fffdf8;
-  color: #29453f;
-  font: 600 14px/1.35 ui-sans-serif, system-ui, sans-serif;
-  cursor: pointer;
-}
-.lesson-nav-links button.is-active { background: #173b49; color: #fffdf5; border-color: #173b49; }
-.lesson-nav-links button:focus-visible { outline: 3px solid #d58a1d; outline-offset: 3px; }
 .lesson-meta { grid-column: 1 / -1; grid-row: 1; }
 .lesson-header { grid-template-columns: minmax(0, 1fr) 180px; }
 .stage-heading h2 { color: #fffdf5; }
@@ -340,10 +296,6 @@ button.astryx-button:focus-visible { outline-color: #ffc75e; }
 .cell-index { font-size: 13px; }
 
 @media (max-width: 720px) {
-  .site-nav { padding: 15px 18px 12px; align-items: flex-start; }
-  .site-brand span { display: none; }
-  .lesson-nav-links { gap: 5px; }
-  .lesson-nav-links button { padding: 8px 10px; font-size: 13px; }
   .lesson-header { grid-template-columns: 1fr; }
   .lesson-meta { grid-column: 1; grid-row: 1; }
   .title-block { grid-row: 2; }
@@ -356,10 +308,6 @@ button.astryx-button:focus-visible { outline-color: #ffc75e; }
   .boundary { font-size: 10px; }
 }
 @media (max-width: 420px) {
-  .site-nav { padding-inline: 14px; flex-wrap: wrap; gap: 12px; }
-  .site-brand { font-size: 18px; }
-  .lesson-nav-links { width: 100%; }
-  .lesson-nav-links button { flex: 1; }
   .array-cell { min-height: 100px; }
 }
 
@@ -414,22 +362,4 @@ html, body { overflow-x: clip; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gd-landscape-chart .recharts-reference-dot circle { animation: none; }
-}
-
-/* Shell for story lessons: wide, cool-toned, and compact so the stage is visible at once. */
-.app-shell { min-height: 100vh; }
-.app-shell.is-story { background: #f1f1f8; }
-.is-story .site-nav, .is-story .learning-prompt { width: calc(100% - 48px); max-width: 1132px; margin-inline: auto; padding-inline: 0; }
-.is-story .site-nav { border-color: #cfcee3; }
-.is-story .site-brand, .is-story .site-brand span { color: #1d1b3a; }
-.is-story .lesson-nav-links button.is-active { background: #1d1b3a; border-color: #1d1b3a; }
-.is-story .learning-prompt { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: center; margin-top: 14px; padding-block: 0; border: 0; background: none; color: #1d1b3a; }
-.is-story .learning-prompt label { margin: 0; }
-.is-story .learning-prompt > p { grid-column: 2; margin: 0; color: #56547a; }
-.is-story .learning-prompt input { border-color: #8f8db0; }
-.is-story .learning-prompt > div > button { border-color: #4a3fd1; background: #4a3fd1; }
-@media (max-width: 860px) {
-  .is-story .site-nav, .is-story .learning-prompt { width: calc(100% - 32px); }
-  .is-story .learning-prompt { grid-template-columns: minmax(0, 1fr); }
-  .is-story .learning-prompt > p { grid-column: 1; }
 }

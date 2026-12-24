@@ -1,0 +1,96 @@
+/* The page around the lessons. Colors come from the palette in @mosaic/ui/styles.css. */
+html, body { background: #f8f8fb; color: var(--story-ink); }
+.shell { display: flow-root; min-height: 100vh; background: #f8f8fb; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.shell :is(h1, h2, h3, p) { font-family: inherit; }
+.shell-main:focus { outline: none; }
+.shell a:focus-visible, .shell-bar a:focus-visible, .home-ask :is(input, button):focus-visible { outline: 3px solid #d9480f; outline-offset: 3px; }
+
+.shell-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1180px; margin: 0 auto; padding: 14px 24px; }
+.shell-bar nav { display: flex; gap: 8px; }
+.shell-bar a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border-radius: 8px; color: var(--story-ink); font-weight: 600; text-decoration: none; }
+.shell-bar nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.shell-bar .shell-brand { gap: 10px; padding-left: 0; font-size: 1.25rem; font-weight: 750; letter-spacing: -.03em; }
+.shell-brand svg { width: 24px; height: 24px; }
+
+.shell-next { display: grid; gap: 2px; max-width: 1132px; margin: 0 auto 48px; padding: 20px 24px; border-radius: 16px; background: var(--story-soft); color: var(--story-ink); text-decoration: none; }
+.shell-next strong { font-size: 1.25rem; line-height: 1.25; }
+.shell-next:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Home: a mosaic whose tiles act out their lesson. */
+.home { max-width: 1180px; margin: 0 auto; padding: 12px 24px 64px; }
+.home-mosaic { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.home-mosaic > * { animation: tile-settle .8s calc(var(--order) * 90ms) cubic-bezier(.2, .9, .3, 1) backwards; }
+@keyframes tile-settle { from { opacity: 0; transform: translate(var(--from-x, 0), 44px) rotate(var(--from-turn, 4deg)) scale(.92); } }
+
+.home-ask { grid-column: span 7; display: grid; align-content: center; gap: 18px; padding: 32px 32px 32px 0; }
+.home-ask h1 { max-width: 12ch; margin: 0; color: var(--story-ink); font-size: clamp(2.375rem, 5.4vw, 4rem); font-weight: 700; line-height: 1.04; letter-spacing: -.035em; text-wrap: balance; }
+.home-ask p { max-width: 46ch; margin: 0; color: var(--story-muted); font-size: 1.125rem; line-height: 1.5; }
+.home-ask form { display: grid; gap: 6px; max-width: 540px; }
+.home-ask label { color: var(--story-ink); font-weight: 600; }
+.home-ask form div { display: flex; gap: 8px; }
+.home-ask input { flex: 1; min-width: 0; min-height: 52px; padding: 0 16px; border: 1.5px solid #8d92ad; border-radius: 14px; background: #fff; color: var(--story-ink); font: inherit; font-size: 1.0625rem; }
+.home-ask input::placeholder { color: #686d88; }
+.home-ask button { min-height: 52px; padding: 0 22px; border: 0; border-radius: 14px; background: var(--story-action); color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
+.home-ask button:hover { background: #474f8a; }
+.home-ask .home-notice { padding: 12px 16px; border-radius: 12px; background: #f6e8cb; color: var(--story-ink); font-size: 1rem; }
+
+.home-tile { grid-column: span 4; }
+.home-tile:nth-child(2) { grid-column: span 5; }
+.home-tile:is(:nth-child(3), :nth-child(5)) { grid-column: span 5; }
+.home-tile a { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 26px; background: var(--tint); color: var(--story-ink); text-decoration: none; transition: border-radius .35s ease; }
+.home-tile a:hover { border-radius: 8px 48px; }
+.home-tile svg { display: block; flex: 1; width: 100%; min-height: 190px; padding: 14px; }
+.home-tile div { display: grid; gap: 4px; padding: 0 24px 22px; }
+.home-tile h2 { margin: 0; color: inherit; font-size: 1.375rem; line-height: 1.2; letter-spacing: -.02em; }
+.home-tile a:hover h2 { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.home-tile p { margin: 0; color: inherit; font-size: 1rem; line-height: 1.45; }
+.home-tile .home-trust { color: #4b5070; font-size: .875rem; }
+
+/* Two columns of quarter-circle tiles. Each turns when touched, making a new pattern. */
+.home-turns { grid-column: span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: space-between; gap: 6px; }
+.home-turns span { aspect-ratio: 1; border-radius: 100% 0 0 0; background: var(--tint); transform: rotate(calc(var(--turns) * 90deg)); transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
+
+.home-pause { display: block; min-height: 44px; margin: 18px 0 0 auto; padding: 0 16px; border: 1.5px solid var(--story-line); border-radius: 12px; background: none; color: var(--story-ink); font: inherit; font-weight: 600; cursor: pointer; }
+.home-pause:hover { border-color: var(--story-action); }
+
+/* Drawings */
+.art-ink { fill: var(--story-ink); }
+.art-detail { fill: none; stroke: var(--tint); stroke-width: 4; stroke-linecap: round; }
+.art-route { stroke: var(--story-ink); stroke-width: 3; stroke-dasharray: 1 9; stroke-linecap: round; opacity: .55; }
+.art-curve { fill: none; stroke: var(--story-ink); stroke-width: 7; stroke-linecap: round; }
+.art-packet, .art-ball { fill: #fff; stroke: var(--story-ink); stroke-width: 5; offset-rotate: 0deg; }
+.home-tile text { fill: #fff; font-size: 17px; font-weight: 700; }
+.art-packet { animation: art-packet 7s ease-in-out infinite; }
+@keyframes art-packet { 0%, 4% { offset-distance: 0%; } 92%, 100% { offset-distance: 100%; } }
+.art-ball { offset-distance: 50%; animation: art-ball 7s cubic-bezier(.5, 0, .3, 1) infinite; }
+@keyframes art-ball { 0%, 6% { offset-distance: 2%; } 20%, 24% { offset-distance: 24%; } 38%, 42% { offset-distance: 37%; } 54%, 58% { offset-distance: 45%; } 70%, 94% { offset-distance: 50%; } 100% { offset-distance: 2%; } }
+:where(.home-tile g[class^="art-"]) { transform-box: fill-box; transform-origin: center; animation: 7s ease-in-out infinite; }
+.home-tile .art-ruled-out-first { animation-name: art-out-first; }
+.home-tile .art-ruled-out-next { animation-name: art-out-next; }
+.home-tile .art-found { animation-name: art-found; }
+@keyframes art-out-first { 0%, 14% { opacity: 1; transform: none; } 26%, 92% { opacity: .16; transform: translateY(26px) scale(.8); } 100% { opacity: 1; transform: none; } }
+@keyframes art-out-next { 0%, 38% { opacity: 1; transform: none; } 50%, 92% { opacity: .16; transform: translateY(26px) scale(.8); } 100% { opacity: 1; transform: none; } }
+@keyframes art-found { 0%, 56% { transform: none; } 66%, 92% { transform: translateY(-14px) scale(1.28); } 100% { transform: none; } }
+.home.is-paused .home-tile svg * { animation-play-state: paused; }
+
+/* Lessons fade up as they open. */
+.shell-main { animation: page-in .45s ease-out; }
+@keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
+::view-transition-group(*) { animation-duration: .45s; }
+
+.revisit-link { padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+
+@media (max-width: 860px) {
+  .shell-bar { padding: 8px 16px; }
+  .shell-next { margin-inline: 16px; }
+  .home { padding: 4px 16px 48px; }
+  .home-ask { grid-column: 1 / -1; padding: 20px 0; }
+  .home-mosaic .home-tile { grid-column: 1 / -1; }
+  .home-turns { grid-column: 1 / -1; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .home-turns span:nth-child(n + 7) { display: none; }
+}
+@media (max-width: 420px) { .home-ask form div { flex-direction: column; } }
+@media (prefers-reduced-motion: reduce) {
+  .home-mosaic > *, .shell-main, .home-tile svg * { animation: none !important; }
+  .home-pause { display: none; }
+}

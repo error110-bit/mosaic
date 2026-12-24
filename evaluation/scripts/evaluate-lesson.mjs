@@ -202,7 +202,7 @@ export function evaluateLesson(sourceCode, fileName = "lesson.tsx") {
 }
 
 function main() {
-  const targetPath = process.argv[2] || path.join("apps", "web", "src", "main.tsx");
+  const targetPath = process.argv[2] || path.join("apps", "web", "src", "BinarySearchLesson.tsx");
   const resolvedPath = path.resolve(process.cwd(), targetPath);
 
   if (!fs.existsSync(resolvedPath)) {
