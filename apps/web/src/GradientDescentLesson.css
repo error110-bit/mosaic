@@ -14,24 +14,15 @@
 .gd-rates button[aria-pressed="true"] { border-color: var(--story-ink); background: var(--story-ink); color: #fff; }
 .mosaic-story:has(.gd-stage) .mosaic-formula { padding: 12px 16px; border-radius: 12px; background: #f5ead0; color: var(--story-ink); font-family: inherit; font-size: 1.0625rem; font-weight: 600; text-align: left; font-variant-numeric: tabular-nums; }
 
-.gd-visual { display: grid; gap: 24px; min-width: 0; }
-.gd-visual > .gd-homes + .gd-readout { margin-top: -24px; border-radius: 0 0 18px 18px; }
+.mosaic-part-visual > .gd-homes + .gd-readout { margin-top: -24px; border-radius: 0 0 18px 18px; }
 .gd-homes { padding: 10px; border-radius: 18px; background: var(--stage-background); }
-.gd-visual > .gd-homes { border-radius: 18px 18px 0 0; }
-.gd-visual > .gd-homes svg { max-height: 420px; }
+.mosaic-part-visual > .gd-homes { border-radius: 18px 18px 0 0; }
+.mosaic-part-visual > .gd-homes svg { max-height: 420px; }
 .gd-pair { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; align-items: start; }
 .gd-pair .mosaic-fit text { font-size: 23px; }
-.mosaic-story .mosaic-explanation p + p { margin-top: 12px; }
-.mosaic-story-text .gd-title { margin: -12px 0 0; }
-.mosaic-story-text .mosaic-explanation h2 { font-size: 1.25rem; }
-.mosaic-story .gd-note { padding: 12px 16px; border-radius: 12px; background: #f5ead0; }
-.gd-slider, .gd-explain { display: grid; gap: 8px; }
+.gd-slider { display: grid; gap: 8px; }
 .gd-slider input { width: 100%; height: 32px; accent-color: var(--story-action); cursor: pointer; }
-.gd-explain textarea { width: 100%; padding: 10px 12px; border: 2px solid var(--story-line); border-radius: 10px; background: var(--story-paper); color: var(--story-ink); font: inherit; resize: vertical; }
-.gd-explain small { color: var(--story-muted); font-size: .875rem; }
-.gd-slider input:focus-visible, .gd-explain textarea:focus-visible { outline: 3px solid #d9480f; outline-offset: 2px; }
-.gd-answer { display: grid; gap: 10px; padding: 16px; border-radius: 14px; background: var(--story-soft); }
-.gd-answer ul { display: grid; gap: 6px; margin: 0; padding-left: 1.2em; list-style: disc; }
+.gd-slider input:focus-visible { outline: 3px solid #d9480f; outline-offset: 2px; }
 .gd-rule { display: flex; gap: 8px; align-items: start; justify-content: space-between; }
 .gd-rule i { font-style: normal; }
 .gd-term { display: grid; }

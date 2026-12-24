@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
-import { ChoiceQuestion, CurveExplorer, Explanation, Formula, LessonHeader, LineFit, SourceList, useSimulationController } from "@mosaic/ui";
-import type { LessonScene, LessonSource } from "@mosaic/ui";
+import { useEffect, useState } from "react";
+import { ChoiceQuestion, CurveExplorer, ExplainBack, Explanation, Formula, LessonParts, LineFit, PartLayout, useSimulationController } from "@mosaic/ui";
+import type { LessonPartProps, LessonSource } from "@mosaic/ui";
 import { SimulationEngine } from "@mosaic/simulation";
 import type { SimulationState } from "@mosaic/simulation";
 import "./GradientDescentLesson.css";
@@ -42,7 +41,6 @@ const HIGHEST = 6;
 const FIRST_GUESS = 1;
 const FLAT_ENOUGH = 0.12;
 const RATES = [0.05, 0.2, 0.65, 1.05];
-const PART_COUNT = 5;
 
 const show = (value: number) => (Math.abs(value) < 0.005 ? 0 : value).toFixed(2).replace("-", "−");
 const inBrackets = (value: number) => (value < 0 ? `(${show(value)})` : show(value));
@@ -83,59 +81,10 @@ function useWalk(hill: Hill, firstStart: number, firstRate: number, speed: numbe
   return { ...simulation, x, rate, trail, status, steps: trail.length, slope: hill.slopeAt(x), next: x - rate * hill.slopeAt(x), restart };
 }
 
-interface PartProps {
-  /** True once the learner has finished this part, even if they came back to it. */
-  isDone: boolean;
-  onDone: () => void;
-  /** Back and Next, shown after the part's own controls. */
-  nav: ReactNode;
-}
+const PARTS = [GuessPart, HillPart, FogPart, StepSizePart, BumpyPart];
 
 export function GradientDescentLesson() {
-  const [part, setPart] = useState(0);
-  const [doneParts, setDoneParts] = useState<readonly number[]>([]);
-  const top = useRef<HTMLDivElement>(null);
-  const isDone = doneParts.includes(part);
-  const Part = [GuessPart, HillPart, FogPart, StepSizePart, BumpyPart][part];
-
-  const goTo = (index: number) => {
-    setPart(index);
-    // On a phone the button is below the picture, so bring the new picture into view.
-    if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView();
-  };
-
-  return (
-    <article className="mosaic-story">
-      <LessonHeader title="What is gradient descent?" summary="It's how many AI models learn: start with a bad guess, feel which way is downhill, and take small steps until the guess is good. You'll do each part of that yourself." review="unreviewed" />
-      <div ref={top}>
-        <Part
-          key={part}
-          isDone={isDone}
-          onDone={() => setDoneParts((done) => done.includes(part) ? done : [...done, part])}
-          nav={(part > 0 || isDone) && <nav className="mosaic-story-nav" aria-label="Lesson parts">
-            {part > 0 && <button type="button" onClick={() => goTo(part - 1)}>Back</button>}
-            {isDone && (part < PART_COUNT - 1
-              ? <button type="button" className="is-primary" onClick={() => goTo(part + 1)}>Next</button>
-              : <button type="button" className="is-primary" onClick={() => goTo(0)}>Start again</button>)}
-          </nav>}
-        />
-      </div>
-    </article>
-  );
-}
-
-function PartLayout({ number, title, visual, refs, children }: { number: number; title: string; visual: ReactNode; refs: LessonScene["sourceRefs"]; children: ReactNode }) {
-  return (
-    <div className="mosaic-story-body">
-      <div className="gd-visual">{visual}</div>
-      <section className="mosaic-story-text" aria-label="Explanation">
-        <p className="mosaic-story-count">Part {number} of {PART_COUNT}</p>
-        <h2 className="gd-title">{title}</h2>
-        {children}
-        <SourceList sources={gradientDescentSources} refs={refs} />
-      </section>
-    </div>
-  );
+  return <LessonParts title="What is gradient descent?" summary="It's how many AI models learn: start with a bad guess, feel which way is downhill, and take small steps until the guess is good. You'll do each part of that yourself." review="unreviewed" parts={PARTS} />;
 }
 
 function Homes({ guess, duration }: { guess: number; duration?: number }) {
@@ -162,7 +111,7 @@ function Rule({ x, rate, slope, result }: { x: number; rate: number; slope: numb
 }
 
 /** Part 1: feel what "less wrong" means before any hill appears. */
-function GuessPart({ isDone, onDone, nav }: PartProps) {
+function GuessPart({ isDone, onDone, nav }: LessonPartProps) {
   const [guess, setGuess] = useState(FIRST_GUESS);
   const error = errorHill.heightAt(guess);
   const change = (value: number) => {
@@ -170,7 +119,7 @@ function GuessPart({ isDone, onDone, nav }: PartProps) {
     if (errorHill.heightAt(value) < 0.3) onDone();
   };
   return (
-    <PartLayout number={1} title="Start with a bad guess" refs={[{ sourceId: "loss", section: "Types of loss" }]} visual={<>
+    <PartLayout number={1} total={PARTS.length} sources={gradientDescentSources} title="Start with a bad guess" refs={[{ sourceId: "loss", section: "Types of loss" }]} visual={<>
       <Homes guess={guess} />
       <Readout items={[{ label: "Price per m²", value: dollars(guess) }, { label: "Error", value: show(error) }]} />
     </>}>
@@ -180,19 +129,19 @@ function GuessPart({ isDone, onDone, nav }: PartProps) {
       </label>
       <p>The dashed lines are the misses. Square each miss, then take the average, and you get one number for how wrong the guess is: the <strong>error</strong>. Squaring makes big misses count more, and stops a miss above the line from cancelling one below it.</p>
       <div role="status">{isDone
-        ? <p className="gd-note">You got the error below 0.30. It never reaches zero, because no straight line from zero touches all five dots. The best guess is just the least wrong one.</p>
-        : <p className="gd-note"><strong>Your turn:</strong> get the error below 0.30.</p>}</div>
+        ? <p className="mosaic-story-note">You got the error below 0.30. It never reaches zero, because no straight line from zero touches all five dots. The best guess is just the least wrong one.</p>
+        : <p className="mosaic-story-note"><strong>Your turn:</strong> get the error below 0.30.</p>}</div>
       {nav}
     </PartLayout>
   );
 }
 
 /** Part 2: the hill is a picture of every guess and its error. */
-function HillPart({ isDone, onDone, nav }: PartProps) {
+function HillPart({ isDone, onDone, nav }: LessonPartProps) {
   const [guess, setGuess] = useState(FIRST_GUESS);
   const [answer, setAnswer] = useState<string | undefined>(isDone ? "bottom" : undefined);
   return (
-    <PartLayout number={2} title="Turn the error into a hill" refs={[{ sourceId: "descent", section: "Convergence and convex functions" }]} visual={<div className="gd-pair">
+    <PartLayout number={2} total={PARTS.length} sources={gradientDescentSources} title="Turn the error into a hill" refs={[{ sourceId: "descent", section: "Convergence and convex functions" }]} visual={<div className="gd-pair">
       <div className="gd-stage">
         <CurveExplorer evaluate={errorHill.heightAt} slopeAt={errorHill.slopeAt} xDomain={[LOWEST, HIGHEST]} yDomain={[0, errorHill.top]} position={guess} onMove={(value) => setGuess(Number(value.toFixed(2)))} label="Your guess" valueText={describe(guess)} />
         <Readout items={[guessItem(guess), errorItem(guess)]} />
@@ -215,7 +164,7 @@ function HillPart({ isDone, onDone, nav }: PartProps) {
 }
 
 /** Part 3: build the rule one idea at a time, seeing only the ground near the ball. */
-function FogPart({ onDone, nav }: PartProps) {
+function FogPart({ onDone, nav }: LessonPartProps) {
   const walk = useWalk(errorHill, FIRST_GUESS, 0.2, 1.2);
   const [stage, setStage] = useState<"direction" | "sign" | "leap" | "walk">("direction");
   const [direction, setDirection] = useState<string>();
@@ -232,7 +181,7 @@ function FogPart({ onDone, nav }: PartProps) {
   const step = (label: string, onClick: () => void, isBlocked = false) => <nav className="mosaic-story-nav" aria-label="This part"><button type="button" className="is-primary" disabled={isBlocked} onClick={onClick}>{isBlocked ? "Answer to continue" : label}</button></nav>;
 
   return (
-    <PartLayout number={3} title="Find the way down in fog" refs={[{ sourceId: "book", section: "4.3, Gradient-Based Optimization" }, { sourceId: "descent", section: "Gradient descent" }]} visual={<div className="gd-stage">
+    <PartLayout number={3} total={PARTS.length} sources={gradientDescentSources} title="Find the way down in fog" refs={[{ sourceId: "book", section: "4.3, Gradient-Based Optimization" }, { sourceId: "descent", section: "Gradient descent" }]} visual={<div className="gd-stage">
       <CurveExplorer evaluate={errorHill.heightAt} slopeAt={errorHill.slopeAt} xDomain={[LOWEST, HIGHEST]} yDomain={[0, errorHill.top]} position={shownX} trail={isLeaping ? [x] : trail} duration={isLeaping ? 1.4 : 0.7} isFoggy={!hasArrived} label="Ball on the hill" valueText={describe(shownX)} />
       <Readout items={[guessItem(shownX), errorItem(shownX), slopeItem(errorHill.slopeAt(shownX))]} />
     </div>}>
@@ -279,7 +228,7 @@ function FogPart({ onDone, nav }: PartProps) {
       {hasArrived && <div role="status"><Explanation title={`You reached the bottom in ${plural(steps, "step")}`}>
         <p>You never saw the hill, only the slope under the ball. That was enough.</p>
         <p>This is <strong>gradient descent</strong>. "Gradient" is another word for the slope, and "descent" means going down. The rule is:</p>
-        <p className="gd-note"><strong>new guess = guess − step size × slope</strong></p>
+        <p className="mosaic-story-note"><strong>new guess = guess − step size × slope</strong></p>
       </Explanation></div>}
       {nav}
     </PartLayout>
@@ -293,7 +242,7 @@ interface Attempt {
 }
 
 /** Part 4: the learner's one choice, the step size, decides whether it works. */
-function StepSizePart({ isDone, onDone, nav }: PartProps) {
+function StepSizePart({ isDone, onDone, nav }: LessonPartProps) {
   const walk = useWalk(errorHill, FIRST_GUESS, 0.05, 2.5);
   const [prediction, setPrediction] = useState<string>();
   const [attempts, setAttempts] = useState<readonly Attempt[]>([{ rate: 0.2, steps: 7, arrived: true }]);
@@ -318,7 +267,7 @@ function StepSizePart({ isDone, onDone, nav }: PartProps) {
   };
 
   return (
-    <PartLayout number={4} title="How big should a step be?" refs={[{ sourceId: "rate", section: "Learning rate" }]} visual={<div className="gd-pair">
+    <PartLayout number={4} total={PARTS.length} sources={gradientDescentSources} title="How big should a step be?" refs={[{ sourceId: "rate", section: "Learning rate" }]} visual={<div className="gd-pair">
       <div className="gd-stage">
         <CurveExplorer evaluate={errorHill.heightAt} slopeAt={errorHill.slopeAt} xDomain={[LOWEST, HIGHEST]} yDomain={[0, errorHill.top]} position={x} trail={trail} duration={walk.isPlaying ? 0.35 : 0.7} label="Ball on the hill" valueText={describe(x)} />
         <Readout items={[guessItem(x), errorItem(x), slopeItem(walk.slope)]} />
@@ -354,7 +303,7 @@ function StepSizePart({ isDone, onDone, nav }: PartProps) {
             <button type="button" className="is-primary" disabled={(steps === 0 && prediction === undefined) || walk.isPlaying} onClick={walk.step}>Take a step</button>
           </nav>
         </>}
-      {isOver && !hasTriedAll && <p className="gd-note">Now pick one you haven't tried.</p>}
+      {isOver && !hasTriedAll && <p className="mosaic-story-note">Now pick one you haven't tried.</p>}
       {hasTriedAll && isOver && <ChoiceQuestion
         prompt="With a small step size, the ball moves less and less near the bottom. Why?"
         choices={[{ id: "size", label: "The step size shrinks" }, { id: "flat", label: "The slope gets flatter" }, { id: "knows", label: "It knows the bottom is close" }]}
@@ -369,12 +318,11 @@ function StepSizePart({ isDone, onDone, nav }: PartProps) {
 }
 
 /** Part 5: the limit of the method, then the learner explains the whole idea. */
-function BumpyPart({ isDone, onDone, nav }: PartProps) {
+function BumpyPart({ isDone, onDone, nav }: LessonPartProps) {
   const walk = useWalk(bumpyHill, 5.7, 0.1, 2.5);
   const [prediction, setPrediction] = useState<string>();
   const [hasSetOff, setHasSetOff] = useState(false);
   const [dips, setDips] = useState<readonly string[]>([]);
-  const [words, setWords] = useState("");
   const { x, trail, status } = walk;
   const isOver = status === "arrived";
   const dip = x < HILLTOP ? "left" : "right";
@@ -396,7 +344,7 @@ function BumpyPart({ isDone, onDone, nav }: PartProps) {
   };
 
   return (
-    <PartLayout number={5} title="Some hills have more than one dip" refs={[{ sourceId: "descent", section: "Convergence and convex functions" }, { sourceId: "book", section: "4.3, Gradient-Based Optimization" }]} visual={<div className="gd-stage">
+    <PartLayout number={5} total={PARTS.length} sources={gradientDescentSources} title="Some hills have more than one dip" refs={[{ sourceId: "descent", section: "Convergence and convex functions" }, { sourceId: "book", section: "4.3, Gradient-Based Optimization" }]} visual={<div className="gd-stage">
       <CurveExplorer evaluate={bumpyHill.heightAt} slopeAt={bumpyHill.slopeAt} xDomain={[LOWEST, HIGHEST]} yDomain={[0, bumpyHill.top]} position={x} trail={trail} duration={0.35} onMove={canDrag ? (value) => walk.setParameter("start", Number(value.toFixed(2))) : undefined} label={canDrag ? "Starting place" : "Ball on the bumpy hill"} valueText={`Guess ${show(x)}, error ${show(bumpyHill.heightAt(x))}`} />
       <Readout items={[guessItem(x), { label: "Error (height)", value: show(bumpyHill.heightAt(x)) }, slopeItem(walk.slope)]} />
     </div>}>
@@ -411,7 +359,7 @@ function BumpyPart({ isDone, onDone, nav }: PartProps) {
           onAnswer={setPrediction}
         />
         {prediction !== undefined && <>
-          <div role="status">{isOver && <p className="gd-note">{dip === "right" ? "It stopped here, but the other dip is lower. The ground is flat, so the ball has no reason to move." : "This is the deeper dip. The ball didn't know that. It started on the right side."}</p>}</div>
+          <div role="status">{isOver && <p className="mosaic-story-note">{dip === "right" ? "It stopped here, but the other dip is lower. The ground is flat, so the ball has no reason to move." : "This is the deeper dip. The ball didn't know that. It started on the right side."}</p>}</div>
           <nav className="mosaic-story-nav" aria-label="Move the ball">
             {isOver
               ? <button type="button" className="is-primary" onClick={moveBall}>Start on the other side</button>
@@ -423,22 +371,14 @@ function BumpyPart({ isDone, onDone, nav }: PartProps) {
         <Explanation title="Same rule, two endings">
           <p>Gradient descent finds <em>a</em> low point, not always <em>the lowest</em> one. In large AI models, people usually accept that, as long as the error is low enough.</p>
         </Explanation>
-        <label className="gd-explain"><strong>Now explain gradient descent to a friend, in your own words</strong>
-          <textarea rows={4} value={words} onChange={(event) => setWords(event.target.value)} />
-          <small>This stays on your screen. Nobody else sees it.</small>
-        </label>
-        {isDone
-          ? <div role="status" className="gd-answer">
-            <h3>Did you say something like this?</h3>
-            <ul>
-              <li>You have a guess, and a number for how wrong it is.</li>
-              <li>The slope tells you which way makes it less wrong.</li>
-              <li>You take a small step that way, and repeat until the ground is flat.</li>
-              <li>If the steps are too big, it can get worse. If they're too small, it's slow.</li>
-            </ul>
-            <p>An AI model does this with all its numbers at once. The numbers are called <strong>weights</strong>, the error is called the <strong>loss</strong>, and the gradient is the list of slopes, one for each weight.</p>
-          </div>
-          : <nav className="mosaic-story-nav" aria-label="Check your explanation"><button type="button" className="is-primary" disabled={words.trim() === ""} onClick={onDone}>{words.trim() === "" ? "Write a sentence or two first" : "Compare my answer"}</button></nav>}
+        <ExplainBack topic="gradient descent" isDone={isDone} onDone={onDone} points={[
+          "You have a guess, and a number for how wrong it is.",
+          "The slope tells you which way makes it less wrong.",
+          "You take a small step that way, and repeat until the ground is flat.",
+          "If the steps are too big, it can get worse. If they're too small, it's slow.",
+        ]}>
+          <p>An AI model does this with all its numbers at once. The numbers are called <strong>weights</strong>, the error is called the <strong>loss</strong>, and the gradient is the list of slopes, one for each weight.</p>
+        </ExplainBack>
       </>}
       {nav}
     </PartLayout>

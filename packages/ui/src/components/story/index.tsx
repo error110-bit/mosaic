@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import type { ActorState, Lesson, LessonActor, LessonScene, LessonSource, ScenePrediction } from "@mosaic/schemas";
 import { motion, useReducedMotion } from "framer-motion";
 
-export type { Lesson, LessonActor, LessonScene, LessonSource } from "@mosaic/schemas";
+export type { Lesson, LessonActor, LessonScene, LessonSource, ScenePrediction } from "@mosaic/schemas";
 
 /** Seconds each message spends travelling, and the pause before the next one leaves. */
 const TRAVEL = 1.3;

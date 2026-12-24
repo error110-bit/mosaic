@@ -138,3 +138,53 @@
 .mosaic-fit-miss { stroke: #a9782c; stroke-width: 3; stroke-dasharray: 4 5; }
 .mosaic-fit-dot { fill: var(--story-paper); stroke: var(--story-action); stroke-width: 4; }
 @media (prefers-reduced-motion: reduce) { .mosaic-curve-fog { transition: none; } }
+
+/* Lessons made of interactive parts. */
+.mosaic-part-visual { display: grid; gap: 24px; min-width: 0; }
+.mosaic-story-text .mosaic-part-title { margin: -12px 0 0; }
+.mosaic-story-text .mosaic-explanation h2 { font-size: 1.25rem; }
+.mosaic-story .mosaic-explanation p + p { margin-top: 12px; }
+.mosaic-story .mosaic-story-note { padding: 12px 16px; border-radius: 12px; background: #f5ead0; }
+.mosaic-explain { display: grid; gap: 8px; }
+.mosaic-explain textarea { width: 100%; padding: 10px 12px; border: 2px solid var(--story-line); border-radius: 10px; background: var(--story-paper); color: var(--story-ink); font: inherit; resize: vertical; }
+.mosaic-explain textarea:focus-visible { outline: 3px solid #d9480f; outline-offset: 2px; }
+.mosaic-explain small { color: var(--story-muted); font-size: .875rem; }
+.mosaic-explain-answer { display: grid; gap: 10px; padding: 16px; border-radius: 14px; background: var(--story-soft); }
+.mosaic-explain-answer ul { display: grid; gap: 6px; margin: 0; padding-left: 1.2em; list-style: disc; }
+
+/* Servers on a network. */
+.mosaic-cluster { display: block; width: 100%; height: auto; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.mosaic-cluster text { fill: var(--story-ink); text-anchor: middle; }
+.mosaic-cluster-cable { stroke: #b9c7dc; stroke-width: 1.5; }
+.mosaic-cluster-cut { fill: none; stroke: #a94a3f; stroke-width: 4; stroke-linejoin: round; }
+.mosaic-cluster-body { fill: var(--story-paper); stroke: #8a93b5; stroke-width: 3; transition: fill .3s, stroke .3s; }
+.mosaic-cluster-ring { fill: none; stroke: #c3cfe0; stroke-width: 5; }
+.mosaic-cluster-ring.is-left { stroke: var(--story-action); }
+.mosaic-cluster-crown { fill: none; stroke: #2f7a58; stroke-width: 2; }
+.mosaic-cluster-name { font-size: 20px; font-weight: 700; }
+.mosaic-cluster-value { font-size: 25px; font-weight: 700; }
+.mosaic-cluster-role { font-size: 15px; font-weight: 600; paint-order: stroke; stroke: var(--stage-background); stroke-width: 7px; stroke-linejoin: round; }
+.is-leader .mosaic-cluster-body { fill: #cfe8da; stroke: #2f7a58; }
+.is-candidate .mosaic-cluster-body { fill: #f7e3b8; stroke: #a9782c; }
+.is-candidate .mosaic-cluster-ring.is-left { stroke: #a9782c; }
+.is-down .mosaic-cluster-body { fill: #d3d8e2; stroke: #8a93b5; stroke-dasharray: 6 6; }
+.is-down .mosaic-cluster-name, .is-down .mosaic-cluster-value { opacity: .55; }
+.mosaic-cluster-entry rect { fill: var(--story-paper); stroke: #a9782c; stroke-width: 2; stroke-dasharray: 4 3; }
+.mosaic-cluster-entry.is-saved rect { fill: #cfe8da; stroke: #2f7a58; stroke-dasharray: none; }
+.mosaic-cluster-entry text { font-size: 15px; font-weight: 700; }
+.mosaic-cluster-person rect { fill: var(--story-ink); }
+.mosaic-cluster-person text { fill: #fff; font-size: 16px; font-weight: 600; }
+.mosaic-cluster-message rect, .mosaic-cluster-message circle { fill: var(--message); stroke: var(--stage-background); stroke-width: 2; }
+.mosaic-cluster-message text { fill: #fff; font-size: 15px; font-weight: 700; }
+.mosaic-cluster-message.is-ask rect { fill: #8a5f1c; }
+.mosaic-cluster-message.is-yes rect { fill: #2f7a58; }
+.mosaic-cluster-message.is-no rect { fill: #a94a3f; }
+.mosaic-cluster-message.is-beat circle { fill: #2f7a58; }
+.mosaic-cluster-server[role="button"] { cursor: pointer; }
+.mosaic-cluster-server[role="button"]:hover .mosaic-cluster-body { stroke-width: 5; }
+.mosaic-cluster-server[role="button"]:focus-visible { outline: none; }
+.mosaic-cluster-server[role="button"]:focus-visible .mosaic-cluster-body { stroke: #d9480f; stroke-width: 6; }
+@media (max-width: 480px) {
+  .mosaic-cluster-role { font-size: 17px; }
+  .mosaic-cluster-message text, .mosaic-cluster-entry text { font-size: 17px; }
+}

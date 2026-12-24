@@ -123,6 +123,9 @@ These share one visual style, so prefer them for new lessons.
 | **Prediction with feedback** | `<ChoiceQuestion>` | One question, marked with an explanation. `<ChoiceQuestion prompt="..." choices={[...]} correctChoiceId="..." explanation="..." value={answer} onAnswer={setAnswer} />` |
 | **Sources for what is on screen** | `<SourceList>` | `<SourceList sources={sources} refs={[{ sourceId: "book", section: "4.3" }]} />` |
 | **A ball on a curve, with its slope** | `<CurveExplorer>` | Draggable when `onMove` is set. `isFoggy` hides all but the ground near the ball. |
+| **A lesson in interactive parts** | `<LessonParts>`, `<PartLayout>` | Handles Back, Next and finishing a part. Each part gets `isDone`, `onDone` and `nav`. |
+| **"Explain it to a friend" ending** | `<ExplainBack>` | The learner writes first, then compares with `points`. |
+| **Servers exchanging messages** | `<ClusterStage>` | Servers with timers, logs and roles, messages between them, and a cut network. See `apps/web/src/raft/`. |
 | **A line fitted to dots** | `<LineFit>` | Shows how far the line misses each dot. `<LineFit points={points} rise={2} ... />` |
 
 ### Simulation & UI Controls
