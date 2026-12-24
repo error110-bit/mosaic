@@ -33,7 +33,26 @@ test("lesson plan rejects broken source and objective references", () => {
 
 test("every objective must be taught and checked", () => {
   const plan = samplePlan();
-  plan.assessment[0].objectiveRefs = [];
+  plan.objectives.push({ ...plan.objectives[0], id: "objective-2" });
   const errors = validateLessonPlan(plan);
-  assert.ok(errors.some((error) => error.includes("not checked by the assessment")));
+  assert.ok(errors.some((error) => error.includes("'objective-2' is not taught by any stage")));
+  assert.ok(errors.some((error) => error.includes("'objective-2' is not checked by the assessment")));
+});
+
+test("malformed plans report schema errors instead of throwing", () => {
+  const cases = [
+    ["source without sections", (plan) => { delete plan.sources[0].sections; }, "/sources/0 "],
+    ["null source", (plan) => { plan.sources[0] = null; }, "/sources/0 "],
+    ["null source ref", (plan) => { plan.stages[0].sourceRefs = [null]; }, "/stages/0/sourceRefs/0 "],
+    ["null stage", (plan) => { plan.stages = [null]; }, "/stages/0 "],
+    ["non-array objectives", (plan) => { plan.objectives = 3; }, "/objectives "],
+    ["empty assessment objective refs", (plan) => { plan.assessment[0].objectiveRefs = []; }, "/assessment/0/objectiveRefs "],
+  ];
+  for (const [name, breakPlan, expectedPath] of cases) {
+    const plan = samplePlan();
+    breakPlan(plan);
+    const errors = validateLessonPlan(plan);
+    assert.ok(errors.some((error) => error.startsWith(expectedPath)), `${name}: ${JSON.stringify(errors)}`);
+  }
+  for (const plan of [null, undefined, [], "plan"]) assert.ok(validateLessonPlan(plan).length > 0);
 });
