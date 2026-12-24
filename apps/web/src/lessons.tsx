@@ -44,9 +44,9 @@ const simulationLessons: LessonEntry[] = [
   },
   {
     id: "gradient-descent",
-    title: "Find the lowest point",
-    summary: "Drag a ball onto a hillside, choose a step size, and see if it reaches the bottom. This is gradient descent.",
-    keywords: "gradient descent slope learning rate optimization loss machine learning training",
+    title: "What is gradient descent?",
+    summary: "Start with a bad guess, feel which way is downhill, and take small steps until it's good. Many AI models learn this way.",
+    keywords: "gradient descent slope learning rate optimization loss machine learning training lowest point",
     trust: trustLabel(gradientDescentSources.length, false),
     preview: <GradientPreview />,
     render: () => <GradientDescentLesson />,
