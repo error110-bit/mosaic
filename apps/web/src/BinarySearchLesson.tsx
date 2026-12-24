@@ -1,36 +1,18 @@
 import { useState } from "react";
 import {
-  Button,
-  CodeBlock,
-  Diagram,
-  EventLog,
+  ChoiceQuestion,
   Explanation,
   Formula,
-  Hint,
-  Question,
-  Quiz,
-  Reset,
-  StateInspector,
+  LessonHeader,
+  SourceList,
   useSimulationController,
 } from "@mosaic/ui";
+import type { LessonSource } from "@mosaic/ui";
 import { SimulationEngine } from "@mosaic/simulation";
 import type { SimulationState, ValidatedSimulationSpec } from "@mosaic/simulation";
+import "./BinarySearchLesson.css";
 
 const SORTED_ARRAY: readonly number[] = [3, 8, 15, 23, 38, 49, 62, 77, 85, 94];
-
-const binarySearchCode = `function binarySearch(arr: number[], target: number): number {
-  let low = 0;
-  let high = arr.length - 1;
-
-  while (low <= high) {
-    const mid = Math.floor((low + high) / 2);
-    if (arr[mid] === target) return mid;
-    if (arr[mid] < target) low = mid + 1;
-    else high = mid - 1;
-  }
-
-  return -1;
-}`;
 
 function buildSimulationSpec(initialTarget: number): ValidatedSimulationSpec {
   return {
@@ -78,7 +60,19 @@ function buildSimulationSpec(initialTarget: number): ValidatedSimulationSpec {
   };
 }
 
-type Prediction = "smaller" | "same" | "larger";
+export const binarySearchSources: readonly LessonSource[] = [
+  { id: "nist", title: "NIST Dictionary of Algorithms: binary search", url: "https://xlinux.nist.gov/dads/HTML/binarySearch.html" },
+  { id: "princeton", title: "Princeton, Algorithms (Sedgewick and Wayne)", url: "https://algs4.cs.princeton.edu/31elementary/" },
+];
+
+/** At most lg N + 1 comparisons, rounded down (Princeton, Proposition B). */
+const mostChecks = (size: number) => Math.floor(Math.log2(size)) + 1;
+
+interface Check {
+  value: number;
+  relation: "smaller than" | "larger than" | "equal to";
+  remaining: number;
+}
 
 export function BinarySearchLesson() {
   const [engine] = useState(() => new SimulationEngine(buildSimulationSpec(77), {
@@ -145,175 +139,133 @@ export function BinarySearchLesson() {
       };
     },
   }));
-  const simulation = useSimulationController({ engine, initialSpeed: 1 });
-  const [started, setStarted] = useState(false);
-  const [prediction, setPrediction] = useState<Prediction | null>(null);
-  const [quizAnswer, setQuizAnswer] = useState<string | undefined>();
+  const simulation = useSimulationController({ engine });
+  const [isPicking, setIsPicking] = useState(true);
+  const [guess, setGuess] = useState<string>();
+  const [checks, setChecks] = useState<readonly Check[]>([]);
+  const [quizAnswer, setQuizAnswer] = useState<string>();
+
+  const size = SORTED_ARRAY.length;
   const low = Number(simulation.state.low);
   const high = Number(simulation.state.high);
-  const target = Number(simulation.parameters.target);
+  const lastMid = Number(simulation.state.mid);
   const status = String(simulation.state.status);
-  const nextMid = low <= high ? Math.floor((low + high) / 2) : -1;
-  const nextValue = nextMid >= 0 ? SORTED_ARRAY[nextMid] : undefined;
+  const target = Number(simulation.parameters.target);
   const finished = status !== "searching";
-  const expectedPrediction: Prediction | null = nextValue === undefined
-    ? null
-    : nextValue < target ? "larger" : nextValue > target ? "smaller" : "same";
-  const correctPrediction = prediction !== null && prediction === expectedPrediction;
+  const found = status === "found";
+  const mid = Math.floor((low + high) / 2);
+  const middle = SORTED_ARRAY[mid];
+  const remaining = finished ? (found ? 1 : 0) : high - low + 1;
 
-  const selectTarget = (newTarget: number) => {
+  const pick = (value: number) => {
     simulation.reset();
-    simulation.setParameter("target", newTarget);
-    setPrediction(null);
-    setStarted(true);
+    simulation.setParameter("target", value);
+    setGuess(undefined);
+    setChecks([]);
+    setIsPicking(false);
+  };
+  const check = () => {
+    const { state } = simulation.step();
+    setChecks([...checks, { value: middle, relation: middle === target ? "equal to" : middle < target ? "smaller than" : "larger than", remaining: Number(state.remaining) }]);
+    setGuess(undefined);
+  };
+  const pickAgain = () => {
+    simulation.reset();
+    setChecks([]);
+    setGuess(undefined);
+    setIsPicking(true);
   };
 
-  const advance = () => {
-    setPrediction(null);
-    simulation.step();
+  const stateOf = (index: number) => {
+    if (isPicking) return "is-choice";
+    if (found) return index === lastMid ? "is-found" : "is-out";
+    if (finished || index < low || index > high) return "is-out";
+    return index === mid ? "is-middle" : "";
   };
+  const spoken: Record<string, string> = { "is-choice": "choose this number", "is-found": "found", "is-out": "ruled out", "is-middle": "middle", "": "still possible" };
 
   return (
-    <main className="lesson-container">
-      <header className="lesson-header">
-        <p className="lesson-meta">A 4 minute lesson <span aria-hidden="true">·</span> No experience needed</p>
-        <div className="title-block">
-          <p className="eyebrow">ALGORITHMS, MADE VISIBLE</p>
-          <h1 id="lesson">Find a number<br />by <em>halving</em>.</h1>
-          <p className="intro">Imagine looking for a name in an alphabetized phone book. Do you scan every name, or use the order to skip ahead?</p>
-        </div>
-        <div className="lesson-progress-wrap" aria-label={finished ? "Lesson complete" : started ? `Comparison ${Number(simulation.state.stepCount) + 1}` : "Lesson not started"}>
-          <span className="progress-label">{finished ? "You made it" : started ? "Your journey" : "A small idea, step by step"}</span>
-          <div className="lesson-progress"><span style={{ width: finished ? "100%" : started ? `${Math.min(90, 18 + Number(simulation.state.stepCount) * 24)}%` : "8%" }} /></div>
-        </div>
-      </header>
+    <article className="mosaic-story">
+      <LessonHeader title="Find a number by halving" summary="Checking every number one by one is slow. If the list is in order, you can throw away half of it with a single look. That is binary search." review="unreviewed" />
 
-      <Explanation className="opening-explanation" title="The idea">
-        <p><strong>Binary search</strong> finds something in an ordered list by checking the middle, then setting aside the half that cannot contain the answer.</p>
-        <p>“Sorted” means the numbers are arranged from smallest to largest. That order is what makes skipping safe.</p>
-      </Explanation>
+      <div className="mosaic-story-body">
+        <div className="bs-stage">
+          <p className="bs-target">{isPicking ? "Pick a number to find" : <>Looking for <strong>{target}</strong></>}</p>
 
-      <section className="search-stage" aria-label="Binary search simulation">
-        <div className="stage-heading">
-          <div>
-            <p className="section-kicker">THE NUMBER LINE</p>
-            <h2>{!started ? "Here is our sorted list" : finished ? (status === "found" ? "We found it" : "The list has no match") : "Let’s look in the middle"}</h2>
-            <p>{!started ? "The numbers go from smallest to largest, left to right." : `We are looking for ${target}. Follow the highlighted numbers and the range label.`}</p>
-          </div>
-          <span className={`status-pill ${finished && status === "found" ? "status-found" : finished ? "status-absent" : ""}`}>
-            {finished ? status === "found" ? "Found" : "Not in this list" : started ? `Comparison ${Number(simulation.state.stepCount) + 1}` : "Ready"}
-          </span>
-        </div>
-
-        <Diagram title="Sorted list of numbers" className="array-diagram">
-        <div className="array-board">
-          <div className="array-track" role="list" aria-label="Sorted values">
-            {SORTED_ARRAY.map((value, index) => {
-              const eliminated = started && (index < low || index > high);
-              const middleToCompare = started && !finished && index === nextMid && prediction === null;
-              const lastCompared = started && index === Number(simulation.state.mid) && Number(simulation.state.stepCount) > 0;
-              const found = status === "found" && index === Number(simulation.state.mid);
-              return (
-                <div key={index} role="listitem" aria-label={`Value ${value}, position ${index + 1}${found ? ", target found" : middleToCompare ? ", middle to compare" : lastCompared ? ", already checked" : ""}`} className={`array-cell ${eliminated ? "cell-eliminated" : ""} ${middleToCompare ? "cell-mid" : ""} ${lastCompared ? "cell-compared" : ""} ${found ? "cell-found" : ""}`}>
-                  <div className="cell-label">{found ? "FOUND" : middleToCompare ? "MID" : lastCompared ? "DONE" : ""}</div>
-                  <span className="cell-value">{value}</span>
-                  <span className="cell-index">#{index + 1}</span>
-                  {index === low && started && !finished && <span className="boundary boundary-low">LEFT</span>}
-                  {index === high && started && !finished && <span className="boundary boundary-high">RIGHT</span>}
-                </div>
-              );
-            })}
-          </div>
-          <div className="board-key" aria-label="Visual key">
-            <span><i className="key-dot key-range" />Still possible</span>
-            {started && <><span><i className="key-dot key-middle" />Middle to compare</span><span><i className="key-dot key-out" />Ruled out</span></>}
-          </div>
-          <div className="target-line"><span>WE’RE LOOKING FOR</span><strong>{target}</strong><span className="range-count">{started ? `${Number(simulation.state.remaining)} possible ${Number(simulation.state.remaining) === 1 ? "place" : "places"}` : "10 possible places"}</span></div>
-        </div>
-        </Diagram>
-
-        {!started ? (
-          <div className="guided-action intro-action">
-            <p>We’ll find <strong>77</strong> together. First, make a guess about the middle.</p>
-            <Button label="Let’s find a number" variant="primary" onClick={() => setStarted(true)} />
-          </div>
-        ) : !finished ? (
-          <div className="guided-action">
-            {prediction === null ? (
-              <Question title="Before we compare" className="prediction-question">
-                <p>The middle number is <strong>{nextValue}</strong>. Our target is <strong>{target}</strong>. Where might the target be?</p>
-                <div className="prediction-options" role="group" aria-label="Predict where the target is">
-                  <Button label="In the smaller numbers" onClick={() => setPrediction("smaller")} />
-                  <Button label="At the middle" onClick={() => setPrediction("same")} />
-                  <Button label="In the larger numbers" onClick={() => setPrediction("larger")} />
-                </div>
-                <Hint title="Need a hint?">Because the list is sorted, compare the middle number with the target. If the middle is too small, the answer must be somewhere larger.</Hint>
-              </Question>
-            ) : (
-              <div className={`prediction-feedback ${correctPrediction ? "feedback-correct" : "feedback-gentle"}`} role="status" aria-live="polite">
-                <div><strong>{correctPrediction ? "That’s right." : "Good try. Here’s the clue."}</strong>
-                  <p>{nextValue === target
-                    ? `The middle is ${target}, so we have found the target.`
-                    : nextValue! < target
-                      ? `${nextValue} is smaller than ${target}. Since the numbers increase from left to right, the target can only be farther to the right.`
-                      : `${nextValue} is larger than ${target}. Since the numbers increase from left to right, the target can only be farther to the left.`}</p>
-                </div>
-                <Button label="Show me" variant="primary" onClick={advance} />
-              </div>
-            )}
-            {Number(simulation.state.stepCount) > 0 && <p className="last-action"><span className="action-marker" aria-hidden="true">↳</span>{String(simulation.state.lastAction)}</p>}
-          </div>
-        ) : (
-          <div className={`guided-action result-action ${status === "found" ? "feedback-correct" : "feedback-gentle"}`} aria-live="polite">
-            <Explanation title={status === "found" ? "Why it worked" : "Why the search stopped"}>
-              <p>{status === "found"
-                ? `We found ${target} at position ${Number(simulation.state.mid) + 1} after ${Number(simulation.state.stepCount)} comparisons. Each comparison used the sorted order to rule out a whole section.`
-                : `Each comparison ruled out every number on one side. The possible range became empty, so ${target} cannot be in this list.`}</p>
-            </Explanation>
-            <div className="practice-row">
-              <span>Try it yourself with:</span>
-              {[15, 50].map((value) => <Button key={value} label={value === 50 ? "50 (not in the list)" : String(value)} onClick={() => selectTarget(value)} />)}
-              <Reset onClick={() => selectTarget(77)} label="Start over" />
+          <div className="bs-board">
+            <div className="bs-track" role="group" aria-label="Numbers in order, smallest to largest">
+              {SORTED_ARRAY.map((value, index) => {
+                const state = stateOf(index);
+                return <button key={value} type="button" className={`bs-tile ${state}`} disabled={!isPicking} onClick={() => pick(value)} aria-label={`${value}, ${spoken[state]}`}>{value}</button>;
+              })}
             </div>
+            {!isPicking && !finished && <div className="bs-range" style={{ left: `${low * 100 / size}%`, width: `${(high - low + 1) * 100 / size}%` }}>{remaining} possible</div>}
           </div>
-        )}
-      </section>
 
-      {finished && (
-        <section className="wrap-up" aria-label="Lesson wrap up">
-          <div className="complexity-note">
-            <p className="section-kicker">ZOOMING OUT</p>
-            <h2>Each check cuts the possibilities about in half.</h2>
-            <p>For 10 numbers, we need only a few checks. For 1,000 numbers, we need about 10. The number of candidates shrinks quickly; the number of checks grows slowly.</p>
-            <Formula label="Candidates remaining after k checks" expression={<span>about <strong>n ÷ 2<sup>k</sup></strong> candidates remain</span>} />
-            <p className="formula-caption">That slow growth in checks is called <strong>O(log n)</strong>. Here, <em>n</em> is the starting list size. The formula describes checks needed, not the candidates left after each check.</p>
-          </div>
-          <div className="quiz-card">
-            <p className="section-kicker">A QUICK REFLECTION</p>
-            <h2>Why can we skip numbers after checking the middle?</h2>
-            <Quiz question="Choose the best explanation" options={[
-              { id: "order", label: "The list is sorted, so the middle tells us which side cannot contain the target." },
-              { id: "luck", label: "The middle number is usually the answer." },
-              { id: "every_other", label: "We check every other number until the answer appears." },
-            ]} value={quizAnswer} onChange={setQuizAnswer} />
-            {quizAnswer && <div className={`quiz-feedback ${quizAnswer === "order" ? "is-correct" : "is-retry"}`} role="status">
-              <strong>{quizAnswer === "order" ? "Exactly." : "Not quite. Think about what the order tells us."}</strong>
-              <p>{quizAnswer === "order" ? "The sorted order lets one comparison rule out an entire side safely." : "If a middle number is smaller than the target, every number to its left is smaller too. Sorting gives each comparison meaning."}</p>
-            </div>}
-            <button type="button" className="revisit-link" onClick={() => document.getElementById("lesson")?.scrollIntoView()}>Revisit the search above</button>
-          </div>
-        </section>
-      )}
-
-      <details className="explore-drawer">
-        <summary>Explore the implementation and simulation details</summary>
-        <div className="explore-content">
-          <section><h2>The algorithm</h2><p>This is the same repeated middle check you just tried.</p><CodeBlock code={binarySearchCode} language="typescript" /></section>
-          <section><h2>Simulation state</h2><StateInspector state={simulation.state} /></section>
-          <section><h2>Milestones</h2><EventLog events={simulation.events} emptyMessage="Find or rule out a target to see a milestone." /></section>
+          <ol className="bs-bars" aria-label="Numbers left after each check">
+            <li><span>Start</span><i style={{ width: "100%" }} /><b>{size}</b></li>
+            {checks.map((item, index) => <li key={index}><span>Check {index + 1}</span><i style={{ width: `${item.remaining * 100 / size}%` }} /><b>{item.remaining}</b></li>)}
+          </ol>
         </div>
-      </details>
-      <footer className="lesson-footer">BINARY SEARCH <span>·</span> FINDING THINGS IN ORDER</footer>
-    </main>
+
+        <section className="mosaic-story-text" aria-label="Explanation">
+          {isPicking ? <>
+            <Explanation title="Pick a number">
+              <p>These ten numbers are sorted from smallest to largest. Choose any one on the board, and see how few looks it takes to find it.</p>
+            </Explanation>
+            <nav className="mosaic-story-nav" aria-label="Lesson steps"><button type="button" onClick={() => pick(50)}>Try 50, which isn't there</button></nav>
+          </> : !finished ? <>
+            <Explanation title={checks.length === 0 ? "Look in the middle" : "Look in the middle of what's left"}>
+              <p>{checks.length === 0 ? "" : `${checks[checks.length - 1].value} was ${checks[checks.length - 1].relation} ${target}, so that whole side is gone. `}The middle number is now <strong>{middle}</strong>.{(high - low) % 2 === 1 && " With an even count, we use the left one of the two middle numbers."}</p>
+            </Explanation>
+            <ChoiceQuestion
+              key={checks.length}
+              prompt={`Where could ${target} be?`}
+              choices={[{ id: "smaller", label: `Left of ${middle}` }, { id: "same", label: `It is ${middle}` }, { id: "larger", label: `Right of ${middle}` }]}
+              correctChoiceId={middle === target ? "same" : middle < target ? "larger" : "smaller"}
+              explanation={middle === target ? `${middle} is the number we want.` : `${middle} is ${middle < target ? "smaller" : "larger"} than ${target}, and the list is in order. So ${middle} and everything to its ${middle < target ? "left" : "right"} can go.`}
+              value={guess}
+              onAnswer={setGuess}
+            />
+            <nav className="mosaic-story-nav" aria-label="Lesson steps">
+              <button type="button" onClick={pickAgain}>Change number</button>
+              <button type="button" className="is-primary" onClick={check} disabled={guess === undefined}>{guess === undefined ? "Answer to continue" : middle === target ? "Finish" : "Rule them out"}</button>
+            </nav>
+          </> : <>
+            <div role="status"><Explanation title={found ? `Found ${target}` : `${target} isn't in the list`}>
+              <p>{found ? `It took ${checks.length} ${checks.length === 1 ? "check" : "checks"}.` : `After ${checks.length} checks, there is nowhere left to look.`} Going one by one from the left would have taken {found ? lastMid + 1 : SORTED_ARRAY.findIndex((value) => value > target) + 1 || size}.</p>
+            </Explanation></div>
+            <ol className="mosaic-transcript" aria-label="Checks made">
+              {checks.map((item, index) => <li key={index}>{item.value} is {item.relation} {target}</li>)}
+            </ol>
+            <nav className="mosaic-story-nav" aria-label="Lesson steps">
+              {found && <button type="button" onClick={() => pick(50)}>Try 50, which isn't there</button>}
+              <button type="button" className="is-primary" onClick={pickAgain}>Pick another number</button>
+            </nav>
+          </>}
+          <SourceList sources={binarySearchSources} refs={[{ sourceId: "nist", section: "Definition" }, { sourceId: "princeton", section: "3.1, Binary search" }]} />
+        </section>
+      </div>
+
+      {finished && <section className="bs-wrap-up" aria-label="What you learned">
+        <div>
+          <h2>Bigger lists barely take longer</h2>
+          <p>Each check removes about half of what is left. Doubling the list adds only one more check.</p>
+          <dl className="bs-growth">
+            {[10, 1_000, 1_000_000].map((count) => <div key={count}><dt>{count.toLocaleString("en")} numbers</dt><dd>{mostChecks(count)} checks at most</dd><i style={{ width: `${mostChecks(count) * 100 / 20}%` }} /></div>)}
+          </dl>
+          <Formula label="Most checks needed for n numbers" expression="Most checks for n numbers = log₂(n) + 1, rounded down" />
+          <SourceList sources={binarySearchSources} refs={[{ sourceId: "princeton", section: "3.1, Proposition B" }]} />
+        </div>
+        <ChoiceQuestion
+          prompt="What would happen if the numbers were not in order?"
+          choices={[{ id: "same", label: "It would still work" }, { id: "slower", label: "It would work, but more slowly" }, { id: "miss", label: "It could throw away the half with the answer" }]}
+          correctChoiceId="miss"
+          explanation="We can only rule out a side because the order tells us everything there is too small or too large. Without order, the number could be anywhere."
+          value={quizAnswer}
+          onAnswer={setQuizAnswer}
+        />
+      </section>}
+    </article>
   );
 }

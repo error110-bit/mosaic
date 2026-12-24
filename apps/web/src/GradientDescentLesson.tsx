@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   Button,
   ChartLine,
-  CodeBlock,
   Diagram,
   Explanation,
   Formula,
@@ -10,7 +9,6 @@ import {
   PredictionCheck,
   Quiz,
   Reset,
-  StateInspector,
   useSimulationController,
 } from "@mosaic/ui";
 import { SimulationEngine } from "@mosaic/simulation";
@@ -22,8 +20,6 @@ function buildGradientSpec(rate: number): ValidatedSimulationSpec {
     parameters: [{ name: "learningRate", type: "number", value: rate }],
   };
 }
-
-const code = `x = x - learning_rate * gradient_at(x)\n# For this bowl: gradient_at(x) = 2 * x`;
 
 interface StepFeedback {
   previousX: number;
@@ -157,7 +153,7 @@ export function GradientDescentLesson() {
         <div className="gd-loss-chart"><div><h3>Loss over steps</h3><p>Each dot shows how high the loss was. Lower is better.</p></div><ChartLine className="gd-history-chart" aria-label={`Loss over steps, currently ${loss.toFixed(2)} after ${stepCount} steps.`} data={history} dataKey="loss" xDataKey="step" xLabel="step" yLabel="loss" showGrid stroke="#ffc75e" /></div>
       </section>
 
-      {complete && <section className="gd-wrap-up"><div><p className="section-kicker">THE UPDATE RULE</p><h2>Check the slope. Step the other way.</h2><p>“Gradient” is the slope at our current position. The step size controls how far we move each time.</p><Formula label="Gradient descent update rule" expression={<span>new position = old position − step size × slope</span>} /><CodeBlock code={code} language="python" /><p>For this bowl, the slope is <strong>2 × x</strong>. Other problems have different loss curves and slopes.</p><details className="gd-technical"><summary>Simulation state</summary><StateInspector state={simulation.state} /></details><Quiz question="Why can a very large step size cause trouble?" options={[{ id: "overshoot", label: "It can jump past the low point, so the loss may get larger." }, { id: "always", label: "A large step always finds the answer faster." }, { id: "slope", label: "It makes the slope disappear." }]} value={quizAnswer} onChange={setQuizAnswer} />{quizAnswer && <p className="gd-quiz-feedback">{quizAnswer === "overshoot" ? "Exactly. A step that is too large can overshoot the low point." : "Not quite. Think about what happens if a step lands farther from the bottom than where it started."}</p>}</div></section>}
+      {complete && <section className="gd-wrap-up"><div><p className="section-kicker">THE UPDATE RULE</p><h2>Check the slope. Step the other way.</h2><p>“Gradient” is the slope at our current position. The step size controls how far we move each time.</p><Formula label="Gradient descent update rule" expression={<span>new position = old position − step size × slope</span>} /><p>For this bowl, the slope is <strong>2 × x</strong>. Other problems have different loss curves and slopes.</p><Quiz question="Why can a very large step size cause trouble?" options={[{ id: "overshoot", label: "It can jump past the low point, so the loss may get larger." }, { id: "always", label: "A large step always finds the answer faster." }, { id: "slope", label: "It makes the slope disappear." }]} value={quizAnswer} onChange={setQuizAnswer} />{quizAnswer && <p className="gd-quiz-feedback">{quizAnswer === "overshoot" ? "Exactly. A step that is too large can overshoot the low point." : "Not quite. Think about what happens if a step lands farther from the bottom than where it started."}</p>}</div></section>}
       {!complete && stepCount > 0 && <div className="gd-reset-row"><Reset label="Restart from x = 4" onClick={() => reset()} /></div>}
       <footer className="lesson-footer">GRADIENT DESCENT <span>·</span> FINDING A LOW POINT</footer>
     </main>

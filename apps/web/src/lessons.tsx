@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ScenePlayer } from "@mosaic/ui";
 import type { Lesson } from "@mosaic/ui";
-import { BinarySearchLesson } from "./BinarySearchLesson";
+import { BinarySearchLesson, binarySearchSources } from "./BinarySearchLesson";
 import { GradientDescentLesson } from "./GradientDescentLesson";
 
 export interface LessonEntry {
@@ -16,6 +16,8 @@ export interface LessonEntry {
   render: () => ReactNode;
 }
 
+const trustLabel = (sources: number, isReviewed: boolean) => `${sources} ${sources === 1 ? "source" : "sources"}, ${isReviewed ? "checked by a person" : "not yet checked by a person"}`;
+
 /** Every lessons/<id>/lesson.json is picked up here, so adding a story lesson needs no code. */
 const storyFiles = import.meta.glob<Lesson>("../../../lessons/*/lesson.json", { eager: true, import: "default" });
 
@@ -24,7 +26,7 @@ const storyLessons: LessonEntry[] = Object.values(storyFiles).map((lesson) => ({
   title: lesson.title,
   summary: lesson.summary,
   keywords: [...lesson.actors.map((actor) => actor.label), ...lesson.scenes.map((scene) => `${scene.title} ${scene.caption}`)].join(" "),
-  trust: `${lesson.sources.length} ${lesson.sources.length === 1 ? "source" : "sources"}, ${lesson.review === "reviewed" ? "checked by a person" : "not yet checked by a person"}`,
+  trust: trustLabel(lesson.sources.length, lesson.review === "reviewed"),
   preview: <StoryPreview lesson={lesson} />,
   render: () => <ScenePlayer key={lesson.id} lesson={lesson} />,
 }));
@@ -34,9 +36,9 @@ const simulationLessons: LessonEntry[] = [
   {
     id: "binary-search",
     title: "Find a number by halving",
-    summary: "Guess which half hides the number, and watch the other half disappear. This is binary search.",
+    summary: "Pick a number, guess which half hides it, and watch the other half fall away. This is binary search.",
     keywords: "binary search sorted list array algorithm middle logarithm",
-    trust: "Sources not listed yet",
+    trust: trustLabel(binarySearchSources.length, false),
     preview: <BinarySearchPreview />,
     render: () => <BinarySearchLesson />,
   },
