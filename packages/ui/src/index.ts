@@ -21,3 +21,4 @@ export * from "./components/visualization/index.js";
 export * from "./components/simulation/index.js";
 export * from "./components/educational/index.js";
 export * from "./components/story/index.js";
+export * from "./components/curve/index.js";

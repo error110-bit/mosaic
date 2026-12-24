@@ -103,6 +103,7 @@
 .mosaic-story-prediction .is-incorrect { border-color: #b3372c; }
 .mosaic-story-prediction .is-incorrect::before { content: "✕ "; }
 .mosaic-story-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.mosaic-story-nav button { white-space: nowrap; }
 .mosaic-story-nav .is-primary { flex: 1; border-color: var(--story-action); background: var(--story-action); color: #fff; }
 .mosaic-story-nav button:disabled { border-color: var(--story-line); background: #eceef4; color: #62667f; cursor: not-allowed; }
 .mosaic-story button:focus-visible, .mosaic-story a:focus-visible { outline: 3px solid #d9480f; outline-offset: 2px; }
@@ -117,3 +118,14 @@
   .mosaic-message { font-size: .8125rem; }
 }
 @media (prefers-reduced-motion: reduce) { .mosaic-actor { animation-duration: .01ms; } }
+
+.mosaic-curve { display: block; width: 100%; height: auto; overflow: visible; }
+.mosaic-curve.is-movable { cursor: grab; touch-action: pan-y; }
+.mosaic-curve.is-movable:active { cursor: grabbing; }
+.mosaic-curve-ground { fill: var(--curve-ground, #e4cf9f); }
+.mosaic-curve-line { fill: none; stroke: var(--story-ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.mosaic-curve-slope { stroke: #a94a3f; stroke-width: 4; stroke-linecap: round; }
+.mosaic-curve-hop { fill: none; stroke: var(--story-ink); stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; opacity: .6; }
+.mosaic-curve-step { fill: var(--story-paper); stroke: var(--story-ink); stroke-width: 2.5; }
+.mosaic-curve-ball { fill: var(--story-paper); stroke: var(--story-ink); stroke-width: 5; }
+.mosaic-curve-ball:focus-visible { outline: none; stroke: #d9480f; stroke-width: 7; }
