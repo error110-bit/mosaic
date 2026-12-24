@@ -3,7 +3,6 @@ import { createRoot } from "react-dom/client";
 import { MosaicProvider } from "@mosaic/ui";
 import { HomePage } from "./HomePage";
 import { lessonHref, lessons } from "./lessons";
-import "./styles.css";
 import "@mosaic/ui/styles.css";
 import "./shell.css";
 

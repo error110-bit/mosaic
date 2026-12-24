@@ -1,5 +1,6 @@
 /* The page around the lessons. Colors come from the palette in @mosaic/ui/styles.css. */
-html, body { background: #f8f8fb; color: var(--story-ink); }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; background: #f8f8fb; color: var(--story-ink); }
 .shell { display: flow-root; min-height: 100vh; background: #f8f8fb; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
 .shell :is(h1, h2, h3, p) { font-family: inherit; }
 .shell-main:focus { outline: none; }
@@ -77,8 +78,6 @@ html, body { background: #f8f8fb; color: var(--story-ink); }
 .shell-main { animation: page-in .45s ease-out; }
 @keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
 ::view-transition-group(*) { animation-duration: .45s; }
-
-.revisit-link { padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
 
 @media (max-width: 860px) {
   .shell-bar { padding: 8px 16px; }

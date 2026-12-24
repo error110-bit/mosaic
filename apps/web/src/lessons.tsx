@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ScenePlayer } from "@mosaic/ui";
 import type { Lesson } from "@mosaic/ui";
 import { BinarySearchLesson, binarySearchSources } from "./BinarySearchLesson";
-import { GradientDescentLesson } from "./GradientDescentLesson";
+import { GradientDescentLesson, gradientDescentSources } from "./GradientDescentLesson";
 
 export interface LessonEntry {
   id: string;
@@ -45,9 +45,9 @@ const simulationLessons: LessonEntry[] = [
   {
     id: "gradient-descent",
     title: "Find the lowest point",
-    summary: "Walk downhill one step at a time, and see what happens when a step is too big. This is gradient descent.",
+    summary: "Drag a ball onto a hillside, choose a step size, and see if it reaches the bottom. This is gradient descent.",
     keywords: "gradient descent slope learning rate optimization loss machine learning training",
-    trust: "Sources not listed yet",
+    trust: trustLabel(gradientDescentSources.length, false),
     preview: <GradientPreview />,
     render: () => <GradientDescentLesson />,
   },

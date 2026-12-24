@@ -1,161 +1,216 @@
-import { useState } from "react";
-import {
-  Button,
-  ChartLine,
-  Diagram,
-  Explanation,
-  Formula,
-  LessonOutcome,
-  PredictionCheck,
-  Quiz,
-  Reset,
-  useSimulationController,
-} from "@mosaic/ui";
+import { useEffect, useState } from "react";
+import { ChartLine, ChoiceQuestion, CurveExplorer, Explanation, Formula, LessonHeader, SourceList, useSimulationController } from "@mosaic/ui";
+import type { LessonSource } from "@mosaic/ui";
 import { SimulationEngine } from "@mosaic/simulation";
 import type { SimulationState, ValidatedSimulationSpec } from "@mosaic/simulation";
+import "./GradientDescentLesson.css";
 
-function buildGradientSpec(rate: number): ValidatedSimulationSpec {
-  return {
-    initialState: { x: 4, previousX: 4, stepCount: 0, status: "descending" },
-    parameters: [{ name: "learningRate", type: "number", value: rate }],
-  };
-}
+export const gradientDescentSources: readonly LessonSource[] = [
+  { id: "book", title: "Deep Learning (Goodfellow, Bengio and Courville)", url: "https://www.deeplearningbook.org/contents/numerical.html" },
+  { id: "google-descent", title: "Google ML Crash Course: Gradient descent", url: "https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent" },
+  { id: "google-rate", title: "Google ML Crash Course: Hyperparameters", url: "https://developers.google.com/machine-learning/crash-course/linear-regression/hyperparameters" },
+];
 
-interface StepFeedback {
-  previousX: number;
-  nextX: number;
-  previousLoss: number;
-  nextLoss: number;
-  prediction: "lower" | "higher";
-  predictedCorrectly: boolean;
-}
+const heightAt = (x: number) => x * x;
+const slopeAt = (x: number) => 2 * x;
+const EDGE = 5;
+const CLOSE_ENOUGH = 0.06;
+const RATES = [0.05, 0.2, 0.65, 1.05];
+const FIRST_START = -4;
+const FIRST_RATE = 0.2;
 
-function createGradientEngine(rate: number) {
-  return new SimulationEngine(buildGradientSpec(rate), {
-    onStep: ({ state, parameters }): SimulationState => {
-      if (String(state.status) !== "descending") return state;
-      const x = Number(state.x);
-      const nextX = x - Number(parameters.learningRate) * 2 * x;
-      const previousLoss = x * x;
-      const nextLoss = nextX * nextX;
-      const stepCount = Number(state.stepCount) + 1;
-      const overshot = nextLoss > previousLoss;
-      const arrived = Math.abs(nextX) < 0.06;
-      return { ...state, previousX: x, x: nextX, stepCount, status: overshot ? "overshot" : arrived ? "arrived" : "descending" };
-    },
-  });
-}
+const spec: ValidatedSimulationSpec = {
+  initialState: { x: FIRST_START, trail: [], status: "walking" },
+  parameters: [
+    { name: "start", type: "number", value: FIRST_START },
+    { name: "rate", type: "number", value: FIRST_RATE },
+  ],
+};
 
-const landscapeData = Array.from({ length: 51 }, (_, index) => {
-  const position = -5 + index / 5;
-  return { position: Number(position.toFixed(2)), loss: position * position };
+const createEngine = () => new SimulationEngine(spec, {
+  onStep: ({ state, parameters }): SimulationState => {
+    if (state.status !== "walking") return state;
+    const trail = state.trail as number[];
+    const from = trail.length === 0 ? Number(parameters.start) : Number(state.x);
+    const x = from - Number(parameters.rate) * slopeAt(from);
+    return { x, trail: [...trail, from], status: Math.abs(x) < CLOSE_ENOUGH ? "arrived" : Math.abs(x) > EDGE ? "left" : "walking" };
+  },
 });
 
-export function GradientDescentLesson() {
-  const [engine] = useState(() => createGradientEngine(0.18));
-  const simulation = useSimulationController({ engine, initialSpeed: 1 });
-  const [history, setHistory] = useState<Array<{ step: number; loss: number }>>([{ step: 0, loss: 16 }]);
-  const [prediction, setPrediction] = useState<"lower" | "higher">();
-  const [lastOutcome, setLastOutcome] = useState<StepFeedback>();
-  const [quizAnswer, setQuizAnswer] = useState<string>();
-  const x = Number(simulation.state.x);
-  const previousX = Number(simulation.state.previousX);
-  const stepCount = Number(simulation.state.stepCount);
-  const loss = x * x;
-  const status = String(simulation.state.status);
-  const complete = status !== "descending";
-  const graphX = Math.max(-5, Math.min(5, x));
-  const graphPosition = Number(graphX.toFixed(2));
-  const graphData = [...landscapeData.filter((point) => point.position !== graphPosition), { position: graphPosition, loss: graphX * graphX }]
-    .sort((left, right) => left.position - right.position);
-  const learningRate = Number(simulation.parameters.learningRate);
-  const predictedX = x - learningRate * 2 * x;
-  const predictedLoss = predictedX * predictedX;
-  const predictionIsCorrect = prediction === "lower" ? predictedLoss < loss : prediction === "higher" ? predictedLoss > loss : false;
+interface Walk {
+  start: number;
+  rates: readonly number[];
+  steps: number;
+  arrived: boolean;
+}
 
-  const step = () => {
-    const result = simulation.step();
-    const nextX = Number(result.state.x);
-    const nextLoss = nextX * nextX;
-    setHistory((items) => [...items, { step: stepCount + 1, loss: nextLoss }]);
-    setLastOutcome({ previousX: x, nextX, previousLoss: loss, nextLoss, prediction: prediction!, predictedCorrectly: predictionIsCorrect });
-    setPrediction(undefined);
+const show = (value: number) => (Math.abs(value) < 0.005 ? 0 : value).toFixed(2).replace("-", "−");
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+
+export function GradientDescentLesson() {
+  const [engine] = useState(createEngine);
+  const simulation = useSimulationController({ engine, initialSpeed: 1.6 });
+  const [hasStarted, setHasStarted] = useState(false);
+  const [guess, setGuess] = useState<string>();
+  const [ratesUsed, setRatesUsed] = useState<readonly number[]>([]);
+  const [walks, setWalks] = useState<readonly Walk[]>([]);
+  const [quizAnswer, setQuizAnswer] = useState<string>();
+
+  const { pause, isPlaying } = simulation;
+  const start = Number(simulation.parameters.start);
+  const rate = Number(simulation.parameters.rate);
+  const trail = simulation.state.trail as number[];
+  const status = String(simulation.state.status);
+  const steps = trail.length;
+  const x = steps === 0 ? start : Number(simulation.state.x);
+  const next = x - rate * slopeAt(x);
+  const goesLower = heightAt(next) < heightAt(x);
+  const crosses = Math.sign(next) !== Math.sign(x);
+  const isDone = status !== "walking";
+  const isNearBottom = Math.abs(start) < 1;
+  // A new step size gets a prediction before its first step.
+  const needsGuess = !isDone && ratesUsed[ratesUsed.length - 1] !== rate;
+  const heights = [...trail, x].map((position, step) => ({ step, height: Number(heightAt(position).toFixed(3)) }));
+
+  useEffect(() => {
+    if (!isDone) return;
+    pause();
+    setWalks((earlier) => [...earlier, { start, rates: ratesUsed, steps, arrived: status === "arrived" }]);
+    // Record each finished walk once, when it finishes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDone]);
+
+  const takeStep = () => {
+    if (needsGuess) setRatesUsed([...ratesUsed, rate]);
+    setGuess(undefined);
+    simulation.step();
   };
-  const reset = (nextRate = learningRate) => {
+  const chooseRate = (value: number) => {
+    pause();
+    setGuess(undefined);
+    simulation.setParameter("rate", value);
+  };
+  /** Resetting the engine also resets its parameters, so put the learner's choices back. */
+  const begin = (value: number, isStarted: boolean) => {
+    pause();
     simulation.reset();
-    simulation.setParameter("learningRate", nextRate);
-    setHistory([{ step: 0, loss: 16 }]);
-    setPrediction(undefined);
-    setLastOutcome(undefined);
+    simulation.setParameter("start", start);
+    simulation.setParameter("rate", value);
+    setGuess(undefined);
+    setRatesUsed([]);
+    setHasStarted(isStarted);
   };
-  const chooseRate = (nextRate: number) => {
-    simulation.setParameter("learningRate", nextRate);
-    setPrediction(undefined);
-  };
+
+  const rateButtons = (onPick: (value: number) => void) => (
+    <div className="gd-rates" role="group" aria-label="Step size">
+      {RATES.map((value) => <button key={value} type="button" aria-pressed={rate === value} onClick={() => onPick(value)}>{value}</button>)}
+    </div>
+  );
 
   return (
-    <main className="lesson-container gd-lesson">
-      <header className="lesson-header">
-        <p className="lesson-meta">A 5 minute lesson <span aria-hidden="true">·</span> No experience needed</p>
-        <div className="title-block">
-          <p className="eyebrow">MACHINE LEARNING, MADE VISIBLE</p>
-          <h1>Find the <em>lowest point</em>.</h1>
-          <p className="intro">Imagine standing in a foggy valley. You can feel which way the ground slopes, so you take a small step downhill.</p>
-        </div>
-        <div className="lesson-progress-wrap"><span className="progress-label">{complete ? "You made it" : stepCount ? "Your journey" : "A small idea, step by step"}</span><div className="lesson-progress"><span style={{ width: complete ? "100%" : `${Math.min(90, 12 + stepCount * 12)}%` }} /></div></div>
-      </header>
+    <article className="mosaic-story">
+      <LessonHeader title="Find the lowest point" summary="You're on a hillside in thick fog. You can't see the bottom, but you can feel which way the ground slopes. That is enough to get down, and it is how many AI models learn." review="unreviewed" />
 
-      <Explanation className="opening-explanation" title="The idea">
-        <p><strong>Gradient descent</strong> is a way to find a low point by checking the slope and repeatedly stepping downhill.</p>
-        <p>Here, the bowl is described by <em>loss = x²</em>. Lower on the graph means a smaller loss, and the bottom is at x = 0.</p>
-      </Explanation>
-
-      <section className="gd-stage" aria-label="Gradient descent simulation">
-        <div className="gd-stage-head"><div><p className="section-kicker">THE LOSS LANDSCAPE</p><h2>{status === "arrived" ? "We reached the bottom" : status === "overshot" ? "That step was too large" : "Follow the slope downhill"}</h2><p>Each step changes our position. Watch the dot move toward lower loss.</p></div><span className="gd-loss-pill">Loss <strong>{Number.isFinite(loss) ? loss.toFixed(2) : "—"}</strong></span></div>
-        <Diagram title="Position and loss" className="gd-diagram">
-          <p className="gd-chart-caption" id="landscape-caption">The curve shows loss at each position. The dot marks where we are now.</p>
-          <ChartLine className="gd-landscape-chart" aria-label={`Loss landscape. Current position ${x.toFixed(2)} with loss ${loss.toFixed(2)}. Lowest loss is at position zero.`} data={graphData} dataKey="loss" xDataKey="position" xDomain={[-5, 5]} xTicks={[-4, -2, 0, 2, 4]} xLabel="position (x)" showGrid showDots={false} showTooltip={false} height={300} referencePoint={{ x: graphPosition, y: loss, label: `Current position ${x.toFixed(2)}; loss ${loss.toFixed(2)}` }} stroke="#f3eee0" />
-          <div className="gd-graph-legend"><span><i />Current position: x = {x.toFixed(2)} · loss = {loss.toFixed(2)}</span><span>Lowest loss: x = 0</span></div>
-        </Diagram>
-
-        {!complete && <>
-          {lastOutcome && <div className={`gd-step-result ${lastOutcome.nextLoss < lastOutcome.previousLoss ? "is-improved" : "is-worse"}`} role="status" aria-live="polite">
-            <strong>Step {stepCount}: {lastOutcome.nextLoss < lastOutcome.previousLoss ? "the loss went down" : "the loss went up"}.</strong>
-            <p>Your prediction was {lastOutcome.predictedCorrectly ? "correct" : "not correct this time"}. We moved from x = {lastOutcome.previousX.toFixed(2)} to x = {lastOutcome.nextX.toFixed(2)}. Loss changed from {lastOutcome.previousLoss.toFixed(2)} to {lastOutcome.nextLoss.toFixed(2)}{lastOutcome.nextLoss < lastOutcome.previousLoss ? `, a decrease of ${(lastOutcome.previousLoss - lastOutcome.nextLoss).toFixed(2)}` : `, an increase of ${(lastOutcome.nextLoss - lastOutcome.previousLoss).toFixed(2)}`}.</p>
-            <p>{lastOutcome.nextLoss < lastOutcome.previousLoss ? "We know this step helped because the loss is lower." : "The downhill direction was right, but the step was too large and jumped past the bottom. A smaller step should keep us closer."}</p>
-          </div>}
-          <PredictionCheck
-            className="gd-prediction-check"
-            title={stepCount ? "Before the next step" : "Before the first step"}
-            prompt={<>At x = <strong>{x.toFixed(2)}</strong> with step size <strong>{learningRate.toFixed(2)}</strong>, what do you predict for the loss?</>}
-            choices={[{ id: "lower", label: "It will go down" }, { id: "higher", label: "It will go up" }]}
-            value={prediction}
-            onChange={(value) => setPrediction(value as "lower" | "higher")}
-            feedback={prediction ? {
-              correct: predictionIsCorrect,
-              title: predictionIsCorrect ? "Your prediction is right." : "That prediction doesn’t match this step.",
-              message: predictionIsCorrect
-                ? prediction === "lower" ? "This step size should move us to a lower part of the curve." : "This step is large enough to pass the bottom, so the loss should increase."
-                : `With this step size, the landing position is x = ${predictedX.toFixed(2)} and the loss would ${predictedLoss < loss ? "decrease" : "increase"}. Reveal the step to compare your prediction.`,
-            } : undefined}
-            hint={<>Compare the step size with the distance to x = 0. A step can point downhill and still go too far.</>}
-            continueLabel="Take the step and check"
-            onContinue={step}
+      <div className="mosaic-story-body">
+        <div className="gd-stage">
+          <CurveExplorer
+            evaluate={heightAt}
+            slopeAt={slopeAt}
+            xDomain={[-EDGE, EDGE]}
+            yDomain={[0, EDGE * EDGE]}
+            position={x}
+            trail={trail}
+            duration={isPlaying ? 0.45 : 0.8}
+            onMove={hasStarted ? undefined : (value) => simulation.setParameter("start", Number(value.toFixed(1)))}
+            label={hasStarted ? "Ball on the hillside" : "Starting place"}
+            valueText={`Position ${show(x)}, height ${show(heightAt(x))}, slope ${show(slopeAt(x))}`}
           />
-          {stepCount > 0 && <div className="gd-rate-control"><p className="gd-rate-title">Try a different step size</p><div className="gd-presets">{[[0.05, "Small · 0.05"], [0.18, "Steady · 0.18"], [0.65, "Large · 0.65"], [1.05, "Very large · 1.05"]].map(([value, label]) => <button key={value} type="button" aria-pressed={learningRate === Number(value)} aria-label={`Use step size ${value}`} onClick={() => chooseRate(Number(value))}>{label}</button>)}</div><p>A large step can cross the bottom and still lower the loss. The loss only goes up when a step lands farther from the bottom than where it started.</p></div>}
-        </>}
+          <dl className="gd-readout">
+            <div><dt>Position</dt><dd>{show(x)}</dd></div>
+            <div><dt>Height</dt><dd>{show(heightAt(x))}</dd></div>
+            <div className="is-slope"><dt>Slope</dt><dd>{show(slopeAt(x))}</dd></div>
+          </dl>
+        </div>
 
-        {complete && status === "overshot" && <LessonOutcome tone="caution" className="gd-outcome" title="The loss increased because this step was too large." actions={<><Button label="Restart with a smaller step (0.18)" variant="primary" onClick={() => reset(0.18)} /><Button label="Restart with a tiny step (0.05)" onClick={() => reset(0.05)} /></>}>
-          <p>We moved from x = {previousX.toFixed(2)} to x = {x.toFixed(2)}. The bottom is at x = 0, so this step crossed over it. Loss rose from {lastOutcome?.previousLoss.toFixed(2)} to {loss.toFixed(2)}. The direction pointed downhill, but the step size carried us too far.</p>
-        </LessonOutcome>}
-        {complete && status === "arrived" && <LessonOutcome tone="success" className="gd-outcome" title="We reached the bottom of this curve." actions={<Button label="Restart from the top of the hill" variant="primary" onClick={() => reset()} />}><p>After {stepCount} steps, x is close to zero and the loss is {loss.toFixed(3)}. Each earlier step lowered the loss.</p></LessonOutcome>}
+        <section className="mosaic-story-text" aria-label="Explanation">
+          {!hasStarted ? <>
+            <Explanation title="Choose where to start">
+              <p>Drag the ball along the hill. The red line shows the slope under it. Notice how it flattens out near the bottom.</p>
+            </Explanation>
+            <nav className="mosaic-story-nav" aria-label="Lesson steps"><button type="button" className="is-primary" disabled={isNearBottom} onClick={() => begin(rate, true)}>{isNearBottom ? "Start a bit higher up" : "Start here"}</button></nav>
+          </> : !isDone ? <>
+            <div aria-live={isPlaying ? "off" : "polite"}>
+              <Explanation title={steps === 0 ? "Step downhill" : `Step ${steps}`}>
+                <p>{steps === 0
+                  ? `The ground rises to the ${x > 0 ? "right" : "left"}, so downhill is to the ${x > 0 ? "left" : "right"}. How far you go is the step size times the slope.`
+                  : <WhatHappened from={trail[steps - 1]} to={x} />}</p>
+              </Explanation>
+            </div>
+            <div className="gd-choose"><h3>Step size</h3>{rateButtons(chooseRate)}</div>
+            <Formula label="The next step" expression={<>{show(x)} − {rate} × {slopeAt(x) < 0 ? `(${show(slopeAt(x))})` : show(slopeAt(x))} = <strong>{guess === undefined && needsGuess ? "?" : show(next)}</strong></>} />
+            {needsGuess && <ChoiceQuestion
+              key={rate}
+              prompt={`With step size ${rate}, where will the ball land?`}
+              choices={[{ id: "lower", label: "Lower than now" }, { id: "higher", label: "Higher than now" }]}
+              correctChoiceId={goesLower ? "lower" : "higher"}
+              explanation={`It will land at ${show(next)}. ${crosses ? goesLower ? "That is past the bottom, but closer to it, so it ends up lower." : "That is past the bottom and farther away than before, so it ends up higher." : "That is closer to the bottom, on the same side."}`}
+              value={guess}
+              onAnswer={setGuess}
+            />}
+            <nav className="mosaic-story-nav" aria-label="Lesson steps">
+              <button type="button" onClick={() => begin(rate, false)}>Move start</button>
+              {!needsGuess && <button type="button" onClick={isPlaying ? pause : simulation.play}>{isPlaying ? "Pause" : "Keep going"}</button>}
+              <button type="button" className="is-primary" disabled={(needsGuess && guess === undefined) || isPlaying} onClick={takeStep}>{needsGuess && guess === undefined ? "Answer to continue" : "Take a step"}</button>
+            </nav>
+          </> : <>
+            <div role="status"><Explanation title={status === "arrived" ? `At the bottom in ${plural(steps, "step")}` : "The ball climbed off the hill"}>
+              <p>{status === "arrived"
+                ? "The ball is close enough to the lowest point to stop. The ground is nearly flat here, so any more steps would be tiny."
+                : `After ${plural(steps, "step")}, the ball has gone past the edge. The steps pointed downhill, but they were so big that the ball kept landing higher on the other side.`}</p>
+            </Explanation></div>
+            <div className="gd-choose"><h3>Same start, different step size</h3>{rateButtons((value) => begin(value, true))}</div>
+            <nav className="mosaic-story-nav" aria-label="Lesson steps"><button type="button" onClick={() => begin(rate, false)}>Move start</button></nav>
+          </>}
+          <SourceList sources={gradientDescentSources} refs={[{ sourceId: "book", section: "4.3, Gradient-Based Optimization" }, { sourceId: "google-rate", section: "Learning rate" }]} />
+        </section>
+      </div>
 
-        <div className="gd-loss-chart"><div><h3>Loss over steps</h3><p>Each dot shows how high the loss was. Lower is better.</p></div><ChartLine className="gd-history-chart" aria-label={`Loss over steps, currently ${loss.toFixed(2)} after ${stepCount} steps.`} data={history} dataKey="loss" xDataKey="step" xLabel="step" yLabel="loss" showGrid stroke="#ffc75e" /></div>
-      </section>
+      {steps > 0 && <section className="gd-below" aria-label="How the walk is going">
+        <div>
+          <h2>Height after each step</h2>
+          <ChartLine data={heights} dataKey="height" xDataKey="step" xLabel="Step" yLabel="Height" height={220} showGrid stroke="#a9782c" aria-label={`Height after each step, now ${show(heightAt(x))} after ${plural(steps, "step")}`} />
+        </div>
+        {walks.length > 0 && <div>
+          <h2>Your walks</h2>
+          <ul className="gd-walks">
+            {walks.map((walk, index) => <li key={index}><span>Step size {walk.rates.join(", then ")}<small>from {show(walk.start)}</small></span><strong>{walk.arrived ? plural(walk.steps, "step") : "Never got there"}</strong></li>)}
+          </ul>
+        </div>}
+      </section>}
 
-      {complete && <section className="gd-wrap-up"><div><p className="section-kicker">THE UPDATE RULE</p><h2>Check the slope. Step the other way.</h2><p>“Gradient” is the slope at our current position. The step size controls how far we move each time.</p><Formula label="Gradient descent update rule" expression={<span>new position = old position − step size × slope</span>} /><p>For this bowl, the slope is <strong>2 × x</strong>. Other problems have different loss curves and slopes.</p><Quiz question="Why can a very large step size cause trouble?" options={[{ id: "overshoot", label: "It can jump past the low point, so the loss may get larger." }, { id: "always", label: "A large step always finds the answer faster." }, { id: "slope", label: "It makes the slope disappear." }]} value={quizAnswer} onChange={setQuizAnswer} />{quizAnswer && <p className="gd-quiz-feedback">{quizAnswer === "overshoot" ? "Exactly. A step that is too large can overshoot the low point." : "Not quite. Think about what happens if a step lands farther from the bottom than where it started."}</p>}</div></section>}
-      {!complete && stepCount > 0 && <div className="gd-reset-row"><Reset label="Restart from x = 4" onClick={() => reset()} /></div>}
-      <footer className="lesson-footer">GRADIENT DESCENT <span>·</span> FINDING A LOW POINT</footer>
-    </main>
+      {walks.length > 0 && <section className="gd-below" aria-label="What you learned">
+        <div>
+          <h2>What this has to do with AI</h2>
+          <p>When an AI model learns, the height is its <strong>loss</strong>: a number for how wrong it is. Its position is the model's settings, called weights. Gradient descent keeps nudging the weights downhill, so the model gets less wrong.</p>
+          <p>The step size is called the <strong>learning rate</strong>. Too small, and learning takes very long. Too large, and it never settles.</p>
+          <Formula label="Gradient descent" expression="new position = old position − step size × slope" />
+          <SourceList sources={gradientDescentSources} refs={[{ sourceId: "google-descent", section: "Gradient descent" }, { sourceId: "google-rate", section: "Learning rate" }]} />
+        </div>
+        <ChoiceQuestion
+          prompt="With a small step size, the ball's moves get shorter near the bottom. Why?"
+          choices={[{ id: "tired", label: "The step size shrinks by itself" }, { id: "flat", label: "The slope gets flatter" }, { id: "end", label: "It knows the bottom is close" }]}
+          correctChoiceId="flat"
+          explanation="Each move is the step size times the slope. The step size stays the same, but the slope shrinks toward zero at the bottom."
+          value={quizAnswer}
+          onAnswer={setQuizAnswer}
+        />
+      </section>}
+    </article>
   );
+}
+
+function WhatHappened({ from, to }: { from: number; to: number }) {
+  const isLower = heightAt(to) < heightAt(from);
+  const crossed = Math.sign(from) !== Math.sign(to);
+  return <>The ball moved from {show(from)} to {show(to)}. {crossed ? isLower ? "It crossed the bottom but landed lower." : "It crossed the bottom and landed higher." : "It is lower than before."} The height went from {show(heightAt(from))} to {show(heightAt(to))}.</>;
 }
