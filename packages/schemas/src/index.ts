@@ -90,3 +90,57 @@ export interface EmittedEvent {
   readonly name: string;
   readonly payload?: JsonValue;
 }
+
+/** Types for lesson-v0.1.schema.json, which remains the source of truth. */
+export type ActorState = "idle" | "active" | "success" | "error";
+
+export interface LessonSource {
+  readonly id: string;
+  readonly title: string;
+  readonly url: string;
+}
+
+export interface LessonActor {
+  readonly id: string;
+  readonly label: string;
+  readonly description: string;
+  /** Percentage across the stage. */
+  readonly x: number;
+  /** Percentage down the stage. */
+  readonly y: number;
+}
+
+export interface SceneMessage {
+  readonly from: string;
+  readonly to: string;
+  readonly label: string;
+  readonly lost?: boolean;
+}
+
+export interface ScenePrediction {
+  readonly prompt: string;
+  readonly choices: readonly { readonly id: string; readonly label: string }[];
+  readonly correctChoiceId: string;
+  readonly explanation: string;
+}
+
+export interface LessonScene {
+  readonly id: string;
+  readonly title: string;
+  readonly caption: string;
+  readonly sourceRefs: readonly { readonly sourceId: string; readonly section: string }[];
+  readonly actors: readonly { readonly id: string; readonly state?: ActorState; readonly note?: string }[];
+  readonly messages?: readonly SceneMessage[];
+  readonly prediction?: ScenePrediction;
+}
+
+export interface Lesson {
+  readonly version: "0.1";
+  readonly id: string;
+  readonly title: string;
+  readonly summary: string;
+  readonly review: "reviewed" | "unreviewed";
+  readonly sources: readonly LessonSource[];
+  readonly actors: readonly LessonActor[];
+  readonly scenes: readonly LessonScene[];
+}

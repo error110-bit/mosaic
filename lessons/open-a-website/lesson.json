@@ -1,0 +1,112 @@
+{
+  "version": "0.1",
+  "id": "open-a-website",
+  "title": "What happens when you open a website?",
+  "summary": "You type an address, and a moment later a page appears. Follow the messages that make it happen.",
+  "review": "unreviewed",
+  "sources": [
+    { "id": "mdn-browsers", "title": "MDN: How browsers work", "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work" },
+    { "id": "mdn-dns", "title": "MDN Glossary: DNS", "url": "https://developer.mozilla.org/en-US/docs/Glossary/DNS" },
+    { "id": "rfc-1034", "title": "RFC 1034: Domain names, concepts and facilities", "url": "https://www.rfc-editor.org/rfc/rfc1034" },
+    { "id": "rfc-9293", "title": "RFC 9293: Transmission Control Protocol", "url": "https://www.rfc-editor.org/rfc/rfc9293" },
+    { "id": "rfc-8446", "title": "RFC 8446: TLS 1.3", "url": "https://www.rfc-editor.org/rfc/rfc8446" }
+  ],
+  "actors": [
+    { "id": "browser", "label": "Your browser", "description": "The program you use to visit websites. It asks for pages and draws them.", "x": 16, "y": 50 },
+    { "id": "resolver", "label": "DNS resolver", "description": "A helper that finds the IP address for a website name.", "x": 50, "y": 22 },
+    { "id": "names", "label": "Name servers", "description": "Computers that hold the records linking names to addresses. Each one knows its own part of the system.", "x": 84, "y": 22 },
+    { "id": "server", "label": "Web server", "description": "The computer that stores the website and sends it to anyone who asks.", "x": 84, "y": 78 }
+  ],
+  "scenes": [
+    {
+      "id": "type-an-address",
+      "title": "You type an address",
+      "caption": "You type example.com and press Enter. The page lives on another computer, called a web server. Your browser knows its name, but not where to find it.",
+      "sourceRefs": [{ "sourceId": "mdn-browsers", "section": "Navigation" }],
+      "actors": [{ "id": "browser", "state": "active", "note": "example.com" }, { "id": "server", "note": "Where is it?" }],
+      "prediction": {
+        "prompt": "What does your browser need first?",
+        "choices": [{ "id": "page", "label": "The page itself" }, { "id": "address", "label": "The server's IP address" }, { "id": "password", "label": "A password" }],
+        "correctChoiceId": "address",
+        "explanation": "Computers reach each other using number addresses, called IP addresses. The browser has to turn the name into one before it can ask for the page."
+      }
+    },
+    {
+      "id": "ask-dns",
+      "title": "Look up the name",
+      "caption": "The Domain Name System (DNS) works like a contacts list for the internet. A resolver takes your question to the name servers, then brings back the IP address.",
+      "sourceRefs": [{ "sourceId": "mdn-browsers", "section": "DNS lookup" }, { "sourceId": "mdn-dns", "section": "Definition" }, { "sourceId": "rfc-1034", "section": "2.4 Elements of the DNS" }],
+      "actors": [{ "id": "browser", "state": "success", "note": "203.0.113.10" }, { "id": "resolver", "state": "active" }, { "id": "names" }, { "id": "server" }],
+      "messages": [
+        { "from": "browser", "to": "resolver", "label": "example.com?" },
+        { "from": "resolver", "to": "names", "label": "example.com?" },
+        { "from": "names", "to": "resolver", "label": "203.0.113.10" },
+        { "from": "resolver", "to": "browser", "label": "203.0.113.10" }
+      ],
+      "prediction": {
+        "prompt": "You visit the same site again a minute later. What probably happens?",
+        "choices": [{ "id": "repeat", "label": "The full lookup runs again" }, { "id": "cache", "label": "A saved answer is used" }],
+        "correctChoiceId": "cache",
+        "explanation": "The address is likely to be saved for a while, which is called caching. Reusing it is faster than asking the name servers again."
+      }
+    },
+    {
+      "id": "connect",
+      "title": "Say hello",
+      "caption": "Now your browser can reach the server. They open a connection with three short messages, known as the TCP three-way handshake. After it, each side knows the other can hear it.",
+      "sourceRefs": [{ "sourceId": "rfc-9293", "section": "3.5 Establishing a Connection" }, { "sourceId": "mdn-browsers", "section": "TCP handshake" }],
+      "actors": [{ "id": "browser", "state": "success", "note": "Connected" }, { "id": "server", "state": "success", "note": "Connected" }],
+      "messages": [
+        { "from": "browser", "to": "server", "label": "SYN: can we talk?" },
+        { "from": "server", "to": "browser", "label": "SYN-ACK: yes, ready?" },
+        { "from": "browser", "to": "server", "label": "ACK: ready" }
+      ]
+    },
+    {
+      "id": "secure",
+      "title": "Make it private",
+      "caption": "With HTTPS, the two sides also set up encryption using TLS. The server proves who it is, and from then on others on the network can't read what is sent.",
+      "sourceRefs": [{ "sourceId": "rfc-8446", "section": "1. Introduction" }, { "sourceId": "mdn-browsers", "section": "TLS negotiation" }],
+      "actors": [{ "id": "browser", "state": "success", "note": "Encrypted" }, { "id": "server", "state": "success", "note": "Identity checked" }],
+      "messages": [
+        { "from": "browser", "to": "server", "label": "Hello, let's encrypt" },
+        { "from": "server", "to": "browser", "label": "Here's proof it's me" },
+        { "from": "browser", "to": "server", "label": "Checked, all set" }
+      ]
+    },
+    {
+      "id": "request",
+      "title": "Ask for the page",
+      "caption": "Only now does your browser ask for the page, using an HTTP GET request. The server replies with HTML, the text that describes the page.",
+      "sourceRefs": [{ "sourceId": "mdn-browsers", "section": "Response" }],
+      "actors": [{ "id": "browser", "state": "active", "note": "Got the HTML" }, { "id": "server", "state": "success" }],
+      "messages": [{ "from": "browser", "to": "server", "label": "GET the home page" }, { "from": "server", "to": "browser", "label": "HTML" }]
+    },
+    {
+      "id": "draw",
+      "title": "Draw the page",
+      "caption": "Your browser reads the HTML and finds it needs more files, such as styles and images. It asks for those too, works out where everything goes, and paints the page.",
+      "sourceRefs": [{ "sourceId": "mdn-browsers", "section": "Parsing" }, { "sourceId": "mdn-browsers", "section": "Render" }],
+      "actors": [{ "id": "browser", "state": "success", "note": "Page is ready" }, { "id": "server", "state": "active" }],
+      "messages": [
+        { "from": "browser", "to": "server", "label": "Styles and images?" },
+        { "from": "server", "to": "browser", "label": "CSS" },
+        { "from": "server", "to": "browser", "label": "Images" }
+      ],
+      "prediction": {
+        "prompt": "Suppose the web server is fine, but DNS stops answering. Can you open a site you've never visited?",
+        "choices": [{ "id": "yes", "label": "Yes, the server is working" }, { "id": "no", "label": "No, the browser can't find it" }],
+        "correctChoiceId": "no",
+        "explanation": "The server is ready, but your browser has no address to contact. A site you visited recently might still open if its address was saved."
+      }
+    },
+    {
+      "id": "dns-down",
+      "title": "When one step breaks",
+      "caption": "The question gets no answer, so nothing after it can start. Each step depends on the one before: find the address, connect, make it private, ask, then draw.",
+      "sourceRefs": [{ "sourceId": "mdn-browsers", "section": "Navigation" }],
+      "actors": [{ "id": "browser", "state": "error", "note": "Can't find the site" }, { "id": "resolver", "state": "error", "note": "No answer" }, { "id": "server", "note": "Working, but unreached" }],
+      "messages": [{ "from": "browser", "to": "resolver", "label": "new-site.example?", "lost": true }]
+    }
+  ]
+}

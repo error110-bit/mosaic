@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosaic.dev/schemas/lesson-v0.1.schema.json",
+  "title": "Mosaic Story Lesson v0.1",
+  "description": "A source-backed lesson told as a sequence of animated scenes. Rendered by ScenePlayer in @mosaic/ui.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "id", "title", "summary", "review", "sources", "actors", "scenes"],
+  "properties": {
+    "version": { "const": "0.1" },
+    "id": { "$ref": "#/$defs/id" },
+    "title": { "$ref": "#/$defs/text" },
+    "summary": { "$ref": "#/$defs/text" },
+    "review": {
+      "description": "reviewed: a person has checked the lesson against its sources. unreviewed: nobody has yet.",
+      "enum": ["reviewed", "unreviewed"]
+    },
+    "sources": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "title", "url"],
+        "properties": { "id": { "$ref": "#/$defs/id" }, "title": { "$ref": "#/$defs/text" }, "url": { "type": "string", "pattern": "^https://" } }
+      }
+    },
+    "actors": {
+      "description": "The things in the story. x and y are percentages of the stage.",
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "label", "description", "x", "y"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "label": { "type": "string", "minLength": 1, "maxLength": 24 },
+          "description": { "$ref": "#/$defs/text" },
+          "x": { "type": "number", "minimum": 10, "maximum": 90 },
+          "y": { "type": "number", "minimum": 15, "maximum": 85 }
+        }
+      }
+    },
+    "scenes": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "title", "caption", "sourceRefs", "actors"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "title": { "$ref": "#/$defs/text" },
+          "caption": { "type": "string", "minLength": 1, "maxLength": 420 },
+          "sourceRefs": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "additionalProperties": false, "required": ["sourceId", "section"],
+              "properties": { "sourceId": { "$ref": "#/$defs/id" }, "section": { "$ref": "#/$defs/text" } }
+            }
+          },
+          "actors": {
+            "description": "Who is on stage, and their state once the messages have arrived.",
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "additionalProperties": false, "required": ["id"],
+              "properties": {
+                "id": { "$ref": "#/$defs/id" },
+                "state": { "enum": ["idle", "active", "success", "error"] },
+                "note": { "type": "string", "minLength": 1, "maxLength": 40 }
+              }
+            }
+          },
+          "messages": {
+            "description": "Sent one after another. lost: the message never arrives.",
+            "type": "array",
+            "items": {
+              "type": "object", "additionalProperties": false, "required": ["from", "to", "label"],
+              "properties": { "from": { "$ref": "#/$defs/id" }, "to": { "$ref": "#/$defs/id" }, "label": { "type": "string", "minLength": 1, "maxLength": 32 }, "lost": { "type": "boolean" } }
+            }
+          },
+          "prediction": {
+            "description": "Asked before the learner may continue to the next scene.",
+            "type": "object", "additionalProperties": false, "required": ["prompt", "choices", "correctChoiceId", "explanation"],
+            "properties": {
+              "prompt": { "$ref": "#/$defs/text" },
+              "choices": {
+                "type": "array", "minItems": 2, "maxItems": 4,
+                "items": { "type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": { "id": { "$ref": "#/$defs/id" }, "label": { "$ref": "#/$defs/text" } } }
+              },
+              "correctChoiceId": { "$ref": "#/$defs/id" },
+              "explanation": { "$ref": "#/$defs/text" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "text": { "type": "string", "minLength": 1 }
+  }
+}
