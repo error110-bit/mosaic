@@ -1,0 +1,10 @@
+.raft-stage { overflow: hidden; border-radius: 18px; background: var(--stage-background); }
+.raft-stage svg { max-height: min(640px, 78vh); }
+.raft-sandbox { display: grid; gap: 12px; }
+.raft-sandbox p { min-height: 3.1em; padding: 0 4px; }
+.raft-step { display: grid; min-height: 9.3em; align-content: start; }
+.raft-step > p { font-size: 1.0625rem; animation: raft-step .3s ease-out; }
+.mosaic-story-nav button[aria-pressed="true"] { border-color: var(--story-ink); background: var(--story-ink); color: #fff; }
+@keyframes raft-step { from { opacity: 0; transform: translateY(6px); } }
+@media (max-width: 860px) { .raft-step { min-height: 6.2em; } }
+@media (prefers-reduced-motion: reduce) { .raft-step > p { animation: none; } }

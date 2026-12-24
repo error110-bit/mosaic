@@ -53,7 +53,7 @@ Answer these before writing any scenes:
 Then choose the form:
 
 - **A story lesson** suits things that happen in steps between a few parts: messages, handoffs, processes, cause and effect. It is one JSON file and needs no code. Use it unless it would teach the idea badly.
-- **A lesson with its own simulation** suits ideas the learner must play with, where changing a number changes the result. Follow the [Lesson Generation Skill](../lesson-generation/SKILL.md) from step 2, using the note as the source material, and add the lesson to `apps/web/src/lessons.tsx`.
+- **A lesson with its own simulation** suits ideas the learner must play with, where changing a number changes the result. Follow the [Lesson Generation Skill](../lesson-generation/SKILL.md) from step 2, using the note as the source material, and add the lesson to `apps/web/src/lessons.tsx`. The `topic` command cannot read citations inside code, so add a test that compares them with the note. If the words describe what the simulation does, test that too: play every part and check that it happens. `apps/web/test/raft.test.mjs` does both.
 
 ## 4. Write a story lesson
 

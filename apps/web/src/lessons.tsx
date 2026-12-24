@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { ScenePlayer } from "@mosaic/ui";
 import type { Lesson } from "@mosaic/ui";
 import { BinarySearchLesson, binarySearchSources } from "./BinarySearchLesson";
+import { RaftLesson } from "./raft/RaftLesson";
+import { raftSources } from "./raft/script";
 import { GradientDescentLesson, gradientDescentSources } from "./GradientDescentLesson";
 
 export interface LessonEntry {
@@ -33,6 +35,15 @@ const storyLessons: LessonEntry[] = Object.values(storyFiles).map((lesson) => ({
 
 /** Lessons with their own simulation. */
 const simulationLessons: LessonEntry[] = [
+  {
+    id: "raft",
+    title: "Raft: how computers agree",
+    summary: "Watch five servers vote for a leader and keep a number safe. Then unplug them, cut the network, and try to break it.",
+    keywords: "consensus distributed systems leader election log replication term heartbeat majority quorum network partition split vote servers fault tolerance etcd",
+    trust: trustLabel(raftSources.length, false),
+    preview: <RaftPreview />,
+    render: () => <RaftLesson />,
+  },
   {
     id: "binary-search",
     title: "Find a number by halving",
@@ -91,6 +102,20 @@ function StoryPreview({ lesson }: { lesson: Lesson }) {
         const { x, y } = place.get(id)!;
         return <g key={id} transform={`translate(${x} ${y})`}><rect className="art-ink" x="-27" y="-20" width="54" height="40" rx="10" /><path className="art-detail" d="M-15 -8H15M-15 1H7M-15 10H-3" /></g>;
       })}
+    </svg>
+  );
+}
+
+/** Five servers. A signal from the one in the middle reaches each of the others in turn. */
+function RaftPreview() {
+  const others = [[64, 44], [296, 44], [64, 136], [296, 136]];
+  return (
+    <svg viewBox="0 0 360 180" aria-hidden="true">
+      {others.map(([x, y]) => <line key={`${x}-${y}`} className="art-route" x1="180" y1="90" x2={x} y2={y} />)}
+      <circle className="art-packet" r="9" style={{ offsetPath: `path("M180 90${others.map(([x, y]) => `L${x} ${y}L180 90`).join("")}")` }} />
+      {others.map(([x, y]) => <circle key={`${x}-${y}`} className="art-ink" cx={x} cy={y} r="22" />)}
+      <circle className="art-ink" cx="180" cy="90" r="32" />
+      <path className="art-detail" d="M166 91L176 101L196 79" />
     </svg>
   );
 }

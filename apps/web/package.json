@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test": "node --test test/*.test.mjs",
     "prebuild": "npm run build --workspace @mosaic/ui",
     "build": "tsc --noEmit && vite build",
     "precheck": "npm run build --workspace @mosaic/ui",
