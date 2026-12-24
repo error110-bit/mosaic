@@ -26,6 +26,8 @@ You don't need to write code to add one.
    npm run check:knowledge -- --links  # also opens each link to see if it works
    ```
 
+Using an AI coding agent? Ask it to "make a lesson about" your topic. It looks here first. If the topic is missing, it finds sources, drafts the note, and builds a lesson from it, following [these steps](../.mosaic/skills/topic-to-lesson/SKILL.md). Drafts still need a person to check them.
+
 The checker can't tell whether a fact is true, or whether the source really says it. A person has to do that.
 
 ## Rules

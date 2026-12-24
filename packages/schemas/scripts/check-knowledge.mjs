@@ -13,7 +13,7 @@ const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** Reads a topic note. Returns what it says, and every problem found, with line numbers. */
 export function readKnowledge(text) {
   const errors = [];
-  const note = { title: "", review: "", keywords: [], sources: [] };
+  const note = { title: "", review: "", keywords: [], sources: [], places: [] };
   const sections = new Map();
   let section;
 
@@ -65,6 +65,7 @@ export function readKnowledge(text) {
         const [, id, place] = /^\s*([^:\s]+):\s*(\S.*)$/.exec(ref) ?? [];
         if (!place) errors.push(`${at}: "${ref.trim()}" must name a source and a place in it, like "book: Chapter 4"`);
         else if (!note.sources.some((source) => source.id === id)) errors.push(`${at}: "${id}" is not in Sources`);
+        else note.places.push({ id, place });
         used.add(id);
       }
     }
@@ -95,6 +96,11 @@ async function linkProblem(url) {
   }
 }
 
+export async function linkErrors(note) {
+  const problems = await Promise.all(note.sources.map(async ({ id, url }) => [id, url, await linkProblem(url)]));
+  return problems.filter(([, , problem]) => problem).map(([id, url, problem]) => `source "${id}" ${problem}: ${url}`);
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const withLinks = args.includes("--links");
@@ -107,10 +113,7 @@ async function main() {
   const files = chosen.length ? chosen : listKnowledgeFiles();
   const results = await Promise.all(files.map(async (file) => {
     const { note, errors } = checkKnowledgeFile(file);
-    if (withLinks) {
-      const problems = await Promise.all(note.sources.map(async ({ id, url }) => [id, url, await linkProblem(url)]));
-      for (const [id, url, problem] of problems) if (problem) errors.push(`source "${id}" ${problem}: ${url}`);
-    }
+    if (withLinks) errors.push(...await linkErrors(note));
     return { file, note, errors };
   }));
 

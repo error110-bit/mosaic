@@ -9,6 +9,7 @@ When operating within the Mosaic project, follow the architecture, conventions, 
 
 2. **Inspect Domain Skills**:
    For in-depth guidelines on specific tasks, consult the relevant skill in `.mosaic/skills/`:
+   * [Topic to Lesson](.mosaic/skills/topic-to-lesson/SKILL.md) — Start here when given only a topic: use `knowledge/`, or research it on the web, then build and check a lesson.
    * [Lesson Design](.mosaic/skills/lesson-design/SKILL.md) — Learning objectives, state/parameter planning, and pedagogical flow.
    * [Simulation Engine](.mosaic/skills/simulation/SKILL.md) — Spec definition, state, expressions, transitions, onStep escape hatch, and event rules.
    * [Visualization](.mosaic/skills/visualization/SKILL.md) — Using `ChartLine`, `Graph`, `Particle`, `Timeline`, `Heatmap`, `Diagram`, etc.

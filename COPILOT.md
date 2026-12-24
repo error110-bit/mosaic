@@ -9,6 +9,7 @@ When operating in GitHub Copilot within the Mosaic repository, follow the archit
 
 2. **Inspect Domain Skills**:
    Consult the corresponding skill files in `.mosaic/skills/`:
+   * [Topic to Lesson](.mosaic/skills/topic-to-lesson/SKILL.md) — Start here when given only a topic: use `knowledge/`, or research it on the web, then build and check a lesson.
    * [Lesson Design](.mosaic/skills/lesson-design/SKILL.md) — Pedagogical goals, state/parameter separation, and interaction design.
    * [Simulation Engine](.mosaic/skills/simulation/SKILL.md) — Declarative specs, transitions, onStep escape hatch, conditions, and events.
    * [Visualization](.mosaic/skills/visualization/SKILL.md) — Choosing and using `ChartLine`, `Graph`, `Particle`, `Timeline`, `Heatmap`, `Diagram`, etc.

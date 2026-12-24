@@ -1,6 +1,6 @@
 # Lesson Generation from Education Sources
 
-Use this skill whenever an agent is asked to turn supplied course notes, articles, transcripts, or reference documents into a Mosaic lesson.
+Use this skill whenever an agent is asked to turn supplied course notes, articles, transcripts, or reference documents into a Mosaic lesson. If you were given only a topic, start with the [Topic to Lesson Skill](../topic-to-lesson/SKILL.md).
 
 ## Goal
 

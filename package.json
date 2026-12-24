@@ -11,6 +11,7 @@
     "build": "npm run build --workspaces --if-present",
     "check": "npm run check --workspaces --if-present",
     "check:knowledge": "node packages/schemas/scripts/check-knowledge.mjs",
+    "topic": "node packages/schemas/scripts/topic.mjs",
     "dev:web": "npm run dev --workspace @mosaic/web"
   },
   "devDependencies": {

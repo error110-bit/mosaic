@@ -9,6 +9,7 @@ When operating in Cursor within the Mosaic codebase, adhere to the architecture,
 
 2. **Domain Skills**:
    Inspect the relevant skill in `.mosaic/skills/` when generating or editing specific areas:
+   * [Topic to Lesson](.mosaic/skills/topic-to-lesson/SKILL.md) — Start here when given only a topic: use `knowledge/`, or research it on the web, then build and check a lesson.
    * [Lesson Design](.mosaic/skills/lesson-design/SKILL.md) — Pedagogical flow, state/parameter separation, and interaction models.
    * [Simulation Engine](.mosaic/skills/simulation/SKILL.md) — Declarative specs, transitions, onStep escape hatch, expressions, and event rules.
    * [Visualization](.mosaic/skills/visualization/SKILL.md) — Semantic visualization primitives (`ChartLine`, `Graph`, `Particle`, `Timeline`, etc.).

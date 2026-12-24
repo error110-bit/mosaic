@@ -11,7 +11,7 @@
   },
   "scripts": {
     "check": "tsc --noEmit",
-    "test": "node test/simulation-spec.test.mjs && node test/expression-spec.test.mjs && node test/condition-spec.test.mjs && node test/transition-spec.test.mjs && node test/event-spec.test.mjs && node test/lesson-plan.test.mjs && node test/lesson.test.mjs && node test/knowledge.test.mjs"
+    "test": "node test/simulation-spec.test.mjs && node test/expression-spec.test.mjs && node test/condition-spec.test.mjs && node test/transition-spec.test.mjs && node test/event-spec.test.mjs && node test/lesson-plan.test.mjs && node test/lesson.test.mjs && node test/knowledge.test.mjs && node test/topic.test.mjs"
   },
   "devDependencies": {
     "ajv": "^8.17.1"
