@@ -52,7 +52,7 @@ function createGradientEngine(rate: number) {
 
 const landscapeData = Array.from({ length: 51 }, (_, index) => {
   const position = -5 + index / 5;
-  return { position: position.toFixed(2), loss: position * position };
+  return { position: Number(position.toFixed(2)), loss: position * position };
 });
 
 export function GradientDescentLesson() {
@@ -69,9 +69,9 @@ export function GradientDescentLesson() {
   const status = String(simulation.state.status);
   const complete = status !== "descending";
   const graphX = Math.max(-5, Math.min(5, x));
-  const graphPosition = graphX.toFixed(2);
+  const graphPosition = Number(graphX.toFixed(2));
   const graphData = [...landscapeData.filter((point) => point.position !== graphPosition), { position: graphPosition, loss: graphX * graphX }]
-    .sort((left, right) => Number(left.position) - Number(right.position));
+    .sort((left, right) => left.position - right.position);
   const learningRate = Number(simulation.parameters.learningRate);
   const predictedX = x - learningRate * 2 * x;
   const predictedLoss = predictedX * predictedX;
@@ -118,7 +118,7 @@ export function GradientDescentLesson() {
         <div className="gd-stage-head"><div><p className="section-kicker">THE LOSS LANDSCAPE</p><h2>{status === "arrived" ? "We reached the bottom" : status === "overshot" ? "That step was too large" : "Follow the slope downhill"}</h2><p>Each step changes our position. Watch the dot move toward lower loss.</p></div><span className="gd-loss-pill">Loss <strong>{Number.isFinite(loss) ? loss.toFixed(2) : "—"}</strong></span></div>
         <Diagram title="Position and loss" className="gd-diagram">
           <p className="gd-chart-caption" id="landscape-caption">The curve shows loss at each position. The dot marks where we are now.</p>
-          <ChartLine className="gd-landscape-chart" aria-label={`Loss landscape. Current position ${x.toFixed(2)} with loss ${loss.toFixed(2)}. Lowest loss is at position zero.`} data={graphData} dataKey="loss" xDataKey="position" xLabel="position (x)" showGrid showTooltip={false} height={300} referencePoint={{ x: graphPosition, y: loss, label: `Current position ${x.toFixed(2)}; loss ${loss.toFixed(2)}` }} stroke="#f3eee0" />
+          <ChartLine className="gd-landscape-chart" aria-label={`Loss landscape. Current position ${x.toFixed(2)} with loss ${loss.toFixed(2)}. Lowest loss is at position zero.`} data={graphData} dataKey="loss" xDataKey="position" xDomain={[-5, 5]} xTicks={[-4, -2, 0, 2, 4]} xLabel="position (x)" showGrid showDots={false} showTooltip={false} height={300} referencePoint={{ x: graphPosition, y: loss, label: `Current position ${x.toFixed(2)}; loss ${loss.toFixed(2)}` }} stroke="#f3eee0" />
           <div className="gd-graph-legend"><span><i />Current position: x = {x.toFixed(2)} · loss = {loss.toFixed(2)}</span><span>Lowest loss: x = 0</span></div>
         </Diagram>
 
@@ -146,7 +146,7 @@ export function GradientDescentLesson() {
             continueLabel="Take the step and check"
             onContinue={step}
           />
-          {stepCount > 0 && <div className="gd-rate-control"><p className="gd-rate-title">Try a different step size</p><div className="gd-presets">{[[0.05, "Small · 0.05"], [0.18, "Steady · 0.18"], [0.65, "Large · 0.65"], [1.05, "Very large · 1.05"]].map(([value, label]) => <button key={value} type="button" aria-pressed={learningRate === Number(value)} aria-label={`Use step size ${value}`} onClick={() => chooseRate(Number(value))}>{label}</button>)}</div><p>A step that is too large may cross the bottom and increase the loss.</p></div>}
+          {stepCount > 0 && <div className="gd-rate-control"><p className="gd-rate-title">Try a different step size</p><div className="gd-presets">{[[0.05, "Small · 0.05"], [0.18, "Steady · 0.18"], [0.65, "Large · 0.65"], [1.05, "Very large · 1.05"]].map(([value, label]) => <button key={value} type="button" aria-pressed={learningRate === Number(value)} aria-label={`Use step size ${value}`} onClick={() => chooseRate(Number(value))}>{label}</button>)}</div><p>A large step can cross the bottom and still lower the loss. The loss only goes up when a step lands farther from the bottom than where it started.</p></div>}
         </>}
 
         {complete && status === "overshot" && <LessonOutcome tone="caution" className="gd-outcome" title="The loss increased because this step was too large." actions={<><Button label="Restart with a smaller step (0.18)" variant="primary" onClick={() => reset(0.18)} /><Button label="Restart with a tiny step (0.05)" onClick={() => reset(0.05)} /></>}>
@@ -157,7 +157,7 @@ export function GradientDescentLesson() {
         <div className="gd-loss-chart"><div><h3>Loss over steps</h3><p>Each dot shows how high the loss was. Lower is better.</p></div><ChartLine className="gd-history-chart" aria-label={`Loss over steps, currently ${loss.toFixed(2)} after ${stepCount} steps.`} data={history} dataKey="loss" xDataKey="step" xLabel="step" yLabel="loss" showGrid stroke="#ffc75e" /></div>
       </section>
 
-      {complete && <section className="gd-wrap-up"><div><p className="section-kicker">THE UPDATE RULE</p><h2>Check the slope. Step the other way.</h2><p>“Gradient” is the slope at our current position. The step size controls how far we move each time.</p><Formula label="Gradient descent update rule" expression={<span>new position = old position − step size × slope</span>} /><CodeBlock code={code} language="python" /><p>For this bowl, the slope is <strong>2 × x</strong>. Other problems have different loss curves and slopes.</p><details className="gd-technical"><summary>Simulation state</summary><StateInspector state={simulation.state} /></details><Quiz question="Why can a very large step size cause trouble?" options={[{ id: "overshoot", label: "It can jump past the low point, so the loss may get larger." }, { id: "always", label: "A large step always finds the answer faster." }, { id: "slope", label: "It makes the slope disappear." }]} value={quizAnswer} onChange={setQuizAnswer} />{quizAnswer && <p className="gd-quiz-feedback">{quizAnswer === "overshoot" ? "Exactly. A step that is too large can overshoot the low point." : "Not quite. Think about what happens if each step crosses over the bottom."}</p>}</div></section>}
+      {complete && <section className="gd-wrap-up"><div><p className="section-kicker">THE UPDATE RULE</p><h2>Check the slope. Step the other way.</h2><p>“Gradient” is the slope at our current position. The step size controls how far we move each time.</p><Formula label="Gradient descent update rule" expression={<span>new position = old position − step size × slope</span>} /><CodeBlock code={code} language="python" /><p>For this bowl, the slope is <strong>2 × x</strong>. Other problems have different loss curves and slopes.</p><details className="gd-technical"><summary>Simulation state</summary><StateInspector state={simulation.state} /></details><Quiz question="Why can a very large step size cause trouble?" options={[{ id: "overshoot", label: "It can jump past the low point, so the loss may get larger." }, { id: "always", label: "A large step always finds the answer faster." }, { id: "slope", label: "It makes the slope disappear." }]} value={quizAnswer} onChange={setQuizAnswer} />{quizAnswer && <p className="gd-quiz-feedback">{quizAnswer === "overshoot" ? "Exactly. A step that is too large can overshoot the low point." : "Not quite. Think about what happens if a step lands farther from the bottom than where it started."}</p>}</div></section>}
       {!complete && stepCount > 0 && <div className="gd-reset-row"><Reset label="Restart from x = 4" onClick={() => reset()} /></div>}
       <footer className="lesson-footer">GRADIENT DESCENT <span>·</span> FINDING A LOW POINT</footer>
     </main>
