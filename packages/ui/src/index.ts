@@ -20,3 +20,4 @@ export type { SimulationController, UseSimulationControllerOptions } from "./sim
 export * from "./components/visualization/index.js";
 export * from "./components/simulation/index.js";
 export * from "./components/educational/index.js";
+export * from "./components/story/index.js";

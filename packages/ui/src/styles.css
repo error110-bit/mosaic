@@ -42,3 +42,76 @@
 .mosaic-hint { display: grid; gap: var(--spacing-2); padding: var(--spacing-4); border-inline-start: 3px solid var(--color-accent); background: var(--color-background-muted); }
 .mosaic-quiz { display: grid; gap: var(--spacing-3); margin: 0; padding: var(--spacing-4); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-element); }
 .mosaic-quiz label { display: flex; gap: var(--spacing-2); align-items: center; }
+
+/* Story lessons. Colors are named by meaning so lessons never choose raw colors. */
+.mosaic-story {
+  --story-ink: #1d1b3a;
+  --story-muted: #56547a;
+  --story-line: #cfcee3;
+  --story-paper: #ffffff;
+  --story-action: #4a3fd1;
+  --stage-background: #1d1b3a;
+  --stage-tile: #34315f;
+  --stage-text: #ffffff;
+  --state-active: #ffc145;
+  --state-success: #4fd8a4;
+  --state-error: #ff8a80;
+  --message: #8fd3ff;
+  max-width: 1180px; margin: 0 auto; padding: 24px 24px 56px; color: var(--story-ink); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 1rem; line-height: 1.55;
+}
+.mosaic-story h1, .mosaic-story h2, .mosaic-story h3, .mosaic-story p { margin: 0; color: inherit; font-family: inherit; }
+.mosaic-story p { font-size: 1rem; line-height: 1.55; }
+.mosaic-story-header { display: grid; gap: 4px; margin-bottom: 18px; }
+.mosaic-story-header h1 { font-size: clamp(1.75rem, 3.6vw, 2.5rem); line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; }
+.mosaic-story-header > p { max-width: 80ch; }
+.mosaic-story .mosaic-review { font-size: .875rem; color: var(--story-muted); }
+.mosaic-review::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 3px; background: var(--state-active); }
+.mosaic-review.is-reviewed::before { background: var(--state-success); }
+.mosaic-story-body { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 28px; align-items: start; }
+.mosaic-stage { position: relative; height: 420px; overflow: hidden; border-radius: 18px; background: var(--stage-background); }
+.mosaic-stage-routes { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mosaic-stage-routes line { stroke: #6c69a3; stroke-width: 2; stroke-dasharray: 3 7; stroke-linecap: round; }
+.mosaic-actor { position: absolute; display: grid; gap: 2px; width: 136px; min-height: 76px; padding: 12px 8px; align-content: center; transform: translate(-50%, -50%); border: 3px solid transparent; border-radius: 14px; background: var(--stage-tile); color: var(--stage-text); font: inherit; text-align: center; cursor: pointer; animation: mosaic-settle .35s var(--settle, 0s) both; }
+.mosaic-actor.is-active { --tile-end: var(--state-active); }
+.mosaic-actor.is-success { --tile-end: var(--state-success); }
+.mosaic-actor.is-error { --tile-end: var(--state-error); }
+@keyframes mosaic-settle { from { border-color: transparent; } to { border-color: var(--tile-end, transparent); } }
+.mosaic-actor-label { font-weight: 700; line-height: 1.2; }
+.mosaic-actor-note { font-size: .8125rem; line-height: 1.25; color: #d9d8f0; overflow-wrap: anywhere; }
+.mosaic-actor[aria-pressed="true"] { background: #4b478a; }
+.mosaic-message { position: absolute; z-index: 1; padding: 6px 12px; transform: translate(-50%, -50%); border-radius: 8px; background: var(--message); color: #10233a; font-size: .875rem; font-weight: 650; white-space: nowrap; pointer-events: none; }
+.mosaic-message.is-lost { background: var(--state-error); }
+.mosaic-story .mosaic-actor-help { min-height: 3.1em; padding: 10px 4px 0; color: var(--story-muted); }
+.mosaic-story-text { display: grid; gap: 18px; }
+.mosaic-story .mosaic-story-count { font-size: .875rem; color: var(--story-muted); }
+.mosaic-story-text h2 { margin-bottom: 8px; font-size: 1.625rem; line-height: 1.2; letter-spacing: -.02em; }
+.mosaic-transcript { display: grid; gap: 4px; margin: 0; padding-left: 1.4em; font-size: .9375rem; list-style: decimal; }
+.mosaic-transcript span { color: var(--story-muted); }
+.mosaic-transcript span::after { content: ":"; }
+.mosaic-story-prediction { display: grid; gap: 12px; padding: 16px; border-radius: 14px; background: #e6e4fb; }
+.mosaic-story-prediction h3 { font-size: 1.0625rem; line-height: 1.35; }
+.mosaic-story-prediction [role="group"] { display: grid; gap: 8px; }
+.mosaic-story-prediction button, .mosaic-story-nav button { min-height: 44px; padding: 8px 16px; border: 2px solid var(--story-line); border-radius: 10px; background: var(--story-paper); color: var(--story-ink); font: inherit; font-weight: 600; cursor: pointer; }
+.mosaic-story-prediction button { text-align: left; }
+.mosaic-story-prediction button:hover:enabled, .mosaic-story-nav button:hover:enabled { border-color: var(--story-action); }
+.mosaic-story-prediction button:disabled { cursor: default; }
+.mosaic-story-prediction .is-correct { border-color: #13795b; }
+.mosaic-story-prediction .is-correct::before { content: "✓ "; }
+.mosaic-story-prediction .is-incorrect { border-color: #b3372c; }
+.mosaic-story-prediction .is-incorrect::before { content: "✕ "; }
+.mosaic-story-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.mosaic-story-nav .is-primary { flex: 1; border-color: var(--story-action); background: var(--story-action); color: #fff; }
+.mosaic-story-nav button:disabled { border-color: var(--story-line); background: #ebebf3; color: #63617f; cursor: not-allowed; }
+.mosaic-story button:focus-visible, .mosaic-story a:focus-visible { outline: 3px solid #d9480f; outline-offset: 2px; }
+.mosaic-stage button:focus-visible { outline-color: var(--message); }
+.mosaic-story .mosaic-story-sources { font-size: .8125rem; color: var(--story-muted); }
+.mosaic-story-sources a { color: var(--story-action); }
+@media (max-width: 860px) {
+  .mosaic-story { padding: 24px 16px 40px; }
+  .mosaic-story-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .mosaic-stage { height: 360px; }
+  .mosaic-actor { width: 104px; min-height: 68px; padding: 8px 4px; font-size: .875rem; }
+  .mosaic-actor-note { font-size: .75rem; }
+  .mosaic-message { font-size: .8125rem; }
+}
+@media (prefers-reduced-motion: reduce) { .mosaic-actor { animation-duration: .01ms; } }
