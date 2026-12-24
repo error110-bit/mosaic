@@ -1,11 +1,14 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
+
+export * from "./fit.js";
 
 const WIDTH = 480;
 const HEIGHT = 300;
 const PAD = 26;
 const TANGENT = 58;
+const CLEAR = 92;
 
 export interface CurveExplorerProps {
   /** Height of the curve at x. */
@@ -22,14 +25,17 @@ export interface CurveExplorerProps {
   onMove?: (x: number) => void;
   moveStep?: number;
   duration?: number;
+  /** Hides everything except the ground near the ball. Change it to false to lift the fog. */
+  isFoggy?: boolean;
   label: string;
   valueText: string;
   className?: string;
 }
 
 /** A curve with a ball on it, its slope, and the path it took. */
-export function CurveExplorer({ evaluate, slopeAt, xDomain, yDomain, position, trail = [], onMove, moveStep = 0.1, duration = 0.6, label, valueText, className }: CurveExplorerProps) {
+export function CurveExplorer({ evaluate, slopeAt, xDomain, yDomain, position, trail = [], onMove, moveStep = 0.1, duration = 0.6, isFoggy, label, valueText, className }: CurveExplorerProps) {
   const reducedMotion = useReducedMotion();
+  const fogId = `fog${useId().replace(/\W/g, "")}`;
   const isDragging = useRef(false);
   const [minX, maxX] = xDomain;
   const [minY, maxY] = yDomain;
@@ -97,6 +103,14 @@ export function CurveExplorer({ evaluate, slopeAt, xDomain, yDomain, position, t
         {path.slice(0, -1).map((point, index) => <circle key={index} className="mosaic-curve-step" cx={point.x} cy={point.y} r="5" />)}
         <motion.line className="mosaic-curve-slope" x1={startX} y1={startY} x2={endX} y2={endY} />
       </g>
+      {isFoggy !== undefined && <g className={`mosaic-curve-fog ${isFoggy ? "" : "is-lifted"}`} aria-hidden="true">
+        <radialGradient id={`${fogId}-edge`}><stop offset=".55" stopColor="#000" /><stop offset="1" stopColor="#fff" /></radialGradient>
+        <mask id={fogId} maskUnits="userSpaceOnUse" x="0" y="0" width={WIDTH} height={HEIGHT}>
+          <rect width={WIDTH} height={HEIGHT} fill="#fff" />
+          <motion.circle cx={ballX} cy={ballY} r={CLEAR} fill={`url(#${fogId}-edge)`} />
+        </mask>
+        <rect width={WIDTH} height={HEIGHT} mask={`url(#${fogId})`} />
+      </g>}
       <motion.circle
         className="mosaic-curve-ball"
         cx={ballX}

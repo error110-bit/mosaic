@@ -165,7 +165,7 @@ export function evaluateLesson(sourceCode, fileName = "lesson.tsx") {
   }
 
   // 4. Visualization Components Checks
-  const visualComponents = ["ChartLine", "CurveExplorer", "Chart", "Graph", "Node", "Edge", "Timeline", "Diagram", "Particle", "Flow", "Heatmap", "Equation"];
+  const visualComponents = ["ChartLine", "CurveExplorer", "LineFit", "Chart", "Graph", "Node", "Edge", "Timeline", "Diagram", "Particle", "Flow", "Heatmap", "Equation"];
   const foundVisuals = visualComponents.filter((c) => usage.components.has(c));
 
   if (foundVisuals.length > 0) {

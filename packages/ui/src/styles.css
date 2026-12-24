@@ -129,3 +129,12 @@
 .mosaic-curve-step { fill: var(--story-paper); stroke: var(--story-ink); stroke-width: 2.5; }
 .mosaic-curve-ball { fill: var(--story-paper); stroke: var(--story-ink); stroke-width: 5; }
 .mosaic-curve-ball:focus-visible { outline: none; stroke: #d9480f; stroke-width: 7; }
+.mosaic-curve-fog { fill: #ccd1de; pointer-events: none; transition: opacity 1.2s ease; }
+.mosaic-curve-fog.is-lifted { opacity: 0; }
+.mosaic-fit { display: block; width: 100%; height: auto; }
+.mosaic-fit text { fill: var(--story-ink); font-size: 14px; }
+.mosaic-fit-axes { fill: none; stroke: #7c86a8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mosaic-fit-line { stroke: var(--story-ink); stroke-width: 5; stroke-linecap: round; }
+.mosaic-fit-miss { stroke: #a9782c; stroke-width: 3; stroke-dasharray: 4 5; }
+.mosaic-fit-dot { fill: var(--story-paper); stroke: var(--story-action); stroke-width: 4; }
+@media (prefers-reduced-motion: reduce) { .mosaic-curve-fog { transition: none; } }
